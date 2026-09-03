@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART-смітник — Інтерактивний посібник | Прикладна мікроелектроніка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f9;
+  --bg2:#e4eaf5;
+  --panel:#ffffff;
+  --panel-2:#f7f9fd;
+  --line:#c7d2e6;
+  --ink:#101526;
+  --muted:#5c6580;
+  --cyan:#00b8d9;
+  --cyan-deep:#0089a8;
+  --magenta:#e8207a;
+  --amber:#f2a900;
+  --violet:#6a4cff;
+  --green:#1fae6b;
+  --red:#e23a3a;
+  --shadow: 0 1px 0 rgba(16,21,38,.04), 0 8px 24px -12px rgba(16,21,38,.18);
+  --radius: 14px;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --head: 'Orbitron', 'Rajdhani', sans-serif;
+  --body: 'Rajdhani', system-ui, sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--body);
+  background:
+    linear-gradient(var(--bg2) 1px, transparent 1px) 0 0/100% 42px,
+    linear-gradient(90deg, var(--bg2) 1px, transparent 1px) 0 0/42px 100%,
+    var(--bg);
+  color:var(--ink);
+  font-size:17px;
+  line-height:1.5;
+}
+.circuit-overlay{
+  position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.35;
+}
+a{color:var(--cyan-deep);}
+h1,h2,h3,h4{font-family:var(--head); letter-spacing:.02em; margin:0 0 .5em;}
+.mono{font-family:var(--mono);}
+.wrap{max-width:1180px; margin:0 auto; padding:0 20px; position:relative; z-index:1;}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative; overflow:hidden;
+  background:
+    radial-gradient(1200px 400px at 15% -10%, rgba(0,184,217,.18), transparent 60%),
+    radial-gradient(900px 400px at 100% 0%, rgba(232,32,122,.14), transparent 60%),
+    linear-gradient(180deg,#101526 0%, #182140 100%);
+  color:#eaf1ff;
+  padding:56px 0 64px;
+  border-bottom:3px solid var(--cyan);
+}
+.hero .wrap{z-index:2;}
+.hero-tag{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--mono); font-size:12.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--cyan); border:1px solid rgba(0,184,217,.5); background:rgba(0,184,217,.08);
+  padding:5px 12px; border-radius:100px; margin-bottom:18px;
+}
+.hero-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber); animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.hero h1{
+  font-size:clamp(30px,5vw,52px); font-weight:900; margin-bottom:10px; line-height:1.05;
+  background:linear-gradient(90deg,#fff, #9be8f5 60%, #6a4cff);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero p.lead{max-width:680px; color:#b9c4de; font-size:19px; margin-bottom:26px;}
+.hero-stats{display:flex; flex-wrap:wrap; gap:14px; margin-top:8px;}
+.hero-stat{
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);
+  border-radius:10px; padding:10px 16px; min-width:120px;
+}
+.hero-stat b{display:block; font-family:var(--head); font-size:20px; color:var(--cyan);}
+.hero-stat span{font-size:12.5px; color:#9fb0d1; text-transform:uppercase; letter-spacing:.06em;}
+
+/* ---------- NAV ---------- */
+.subnav{
+  position:sticky; top:0; z-index:50;
+  background:rgba(238,242,249,.9); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.subnav .wrap{display:flex; gap:6px; overflow-x:auto; padding:10px 20px; scrollbar-width:thin;}
+.subnav a{
+  white-space:nowrap; text-decoration:none; color:var(--ink); font-weight:600; font-size:14.5px;
+  padding:7px 13px; border-radius:100px; border:1px solid transparent;
+  font-family:var(--body);
+}
+.subnav a:hover, .subnav a.active{border-color:var(--cyan); color:var(--cyan-deep); background:#fff;}
+
+/* ---------- SECTIONS ---------- */
+section{padding:56px 0;}
+section.alt{background:linear-gradient(180deg, var(--panel-2), transparent);}
+.eyebrow{
+  font-family:var(--mono); text-transform:uppercase; letter-spacing:.16em; font-size:12.5px;
+  color:var(--magenta); font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;
+}
+.eyebrow::before{content:''; width:22px; height:2px; background:var(--magenta); display:inline-block;}
+.section-title{font-size:clamp(22px,3vw,32px); font-weight:800; margin-bottom:6px;}
+.section-sub{color:var(--muted); max-width:760px; margin-bottom:30px; font-size:16.5px;}
+
+.panel{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+/* chips / badges */
+.badge{
+  display:inline-block; font-family:var(--mono); font-size:11.5px; padding:3px 9px; border-radius:6px;
+  background:#eef7fb; color:var(--cyan-deep); border:1px solid #bfe6f0; font-weight:700; letter-spacing:.03em;
+}
+.badge.amber{background:#fff6e0; color:#8a6300; border-color:#f2dca0;}
+.badge.magenta{background:#fdeaf2; color:#a11458; border-color:#f5c4dc;}
+.badge.violet{background:#eeecff; color:#4a34c9; border-color:#d3ccff;}
+
+button{font-family:var(--body); cursor:pointer;}
+.btn{
+  border:1px solid var(--cyan); background:var(--cyan); color:#fff; font-weight:700;
+  padding:10px 18px; border-radius:9px; font-size:15px; transition:.15s;
+}
+.btn:hover{background:var(--cyan-deep); border-color:var(--cyan-deep);}
+.btn.ghost{background:transparent; color:var(--cyan-deep);}
+.btn.ghost:hover{background:#eaf9fc;}
+
+footer{padding:34px 0 50px; text-align:center; color:var(--muted); font-size:14px;}
+footer .mono{color:var(--ink);}
+</style>
+</head>
+<body>
+
+<svg class="circuit-overlay" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-tag"><span class="dot"></span>КУРС «ПРИКЛАДНА МІКРОЕЛЕКТРОНІКА» · ПРОЄКТ №1</div>
+    <h1>SMART-смітник на базі Arduino</h1>
+    <p class="lead">Інтерактивний ілюстрований посібник: теорія, ментальні карти алгоритмів, схема підключення, живий симулятор датчика й сервопривода, покрокова збірка та перевірка знань.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><b>5</b><span>кроків збірки</span></div>
+      <div class="hero-stat"><b>3</b><span>компоненти-актори</span></div>
+      <div class="hero-stat"><b>27 см</b><span>поріг спрацювання</span></div>
+      <div class="hero-stat"><b>6</b><span>контрольних питань</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="subnav">
+  <div class="wrap">
+    <a href="#theory">Теорія</a>
+    <a href="#algo">Алгоритм</a>
+    <a href="#prep">Підготовка</a>
+    <a href="#wiring">Схема</a>
+    <a href="#simulator">Симулятор</a>
+    <a href="#steps">Кроки збірки</a>
+    <a href="#code">Код</a>
+    <a href="#quiz">Контроль знань</a>
+    <a href="#reference">Довідник</a>
+  </div>
+</nav>
+
+<main id="app-root">
+
+<!-- ================= THEORY ================= -->
+<section id="theory">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 1</div>
+    <h2 class="section-title">Теоретична частина</h2>
+    <p class="section-sub">SMART-смітник — автоматизоване відро, що саме відкриває кришку, коли людина підносить руку чи предмет на відстань ~20–30 см. Розберемо, з чого він складається і за яким фізичним принципом працює.</p>
+
+    <div class="grid2" style="margin-bottom:22px;">
+      <div class="panel" style="padding:22px;">
+        <span class="badge">1.1 Призначення</span>
+        <h3 style="margin-top:12px; font-size:19px;">Навіщо цей пристрій?</h3>
+        <p style="color:var(--muted); margin:0;">Дозволяє відкривати кришку без дотику — зручно, коли руки зайняті, і гігієнічніше, бо немає контакту з поверхнею. В основі — вимірювання відстані ультразвуком і механічне підняття кришки сервоприводом.</p>
+      </div>
+      <div class="panel" style="padding:22px;">
+        <span class="badge magenta">1.4 SG90</span>
+        <h3 style="margin-top:12px; font-size:19px;">Сервопривід як «м'яз»</h3>
+        <p style="color:var(--muted); margin:0;">Обертає вал на кут 0–180° залежно від ширини імпульсу. У проєкті: <b class="mono">20°</b> — кришка закрита, <b class="mono">180°</b> — відкрита.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:0; overflow:hidden; margin-bottom:26px;">
+      <div style="padding:18px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div><span class="badge violet">1.2 Компоненти проєкту</span></div>
+        <span style="color:var(--muted); font-size:14px;">Натисніть на рядок, щоб дізнатись роль компонента</span>
+      </div>
+      <table id="parts-table" style="width:100%; border-collapse:collapse; font-size:15.5px;">
+        <thead>
+          <tr style="background:var(--panel-2); text-align:left;">
+            <th style="padding:12px 22px; width:50px;">№</th>
+            <th style="padding:12px 10px;">Компонент</th>
+            <th style="padding:12px 22px 12px 10px;">Роль</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono" style="padding:12px 22px; color:var(--muted);">1</td><td style="padding:12px 10px; font-weight:700;">Arduino Uno</td><td style="padding:12px 22px 12px 10px; color:var(--muted);">Мозок пристрою — отримує дані від датчика, обробляє й керує сервоприводом.</td></tr>
+          <tr><td class="mono" style="padding:12px 22px; color:var(--muted);">2</td><td style="padding:12px 10px; font-weight:700;">HC-SR04</td><td style="padding:12px 22px 12px 10px; color:var(--muted);">«Очі» смітника — випромінює ультразвук і вимірює час повернення луни, щоб обчислити відстань.</td></tr>
+          <tr><td class="mono" style="padding:12px 22px; color:var(--muted);">3</td><td style="padding:12px 10px; font-weight:700;">SG90 Servo</td><td style="padding:12px 22px 12px 10px; color:var(--muted);">«М'язи» — двигун із точним кутовим позиціонуванням (0–180°), піднімає й опускає кришку.</td></tr>
+          <tr><td class="mono" style="padding:12px 22px; color:var(--muted);">4</td><td style="padding:12px 10px; font-weight:700;">Світлодіод (LED)</td><td style="padding:12px 22px 12px 10px; color:var(--muted);">Індикатор — загорається, коли смітник «бачить» руку.</td></tr>
+          <tr><td class="mono" style="padding:12px 22px; color:var(--muted);">5</td><td style="padding:12px 10px; font-weight:700;">Макетна плата</td><td style="padding:12px 22px 12px 10px; color:var(--muted);">Дошка для безпаяного з'єднання компонентів.</td></tr>
+          <tr><td class="mono" style="padding:12px 22px; color:var(--muted);">6</td><td style="padding:12px 10px; font-weight:700;">Джампер-кабелі</td><td style="padding:12px 22px 12px 10px; color:var(--muted);">Провідники для з'єднання елементів схеми.</td></tr>
+          <tr><td class="mono" style="padding:12px 22px; color:var(--muted);">7</td><td style="padding:12px 10px; font-weight:700;">USB-кабель / адаптер</td><td style="padding:12px 22px 12px 10px; color:var(--muted);">Джерело живлення для Arduino і всієї схеми.</td></tr>
+          <tr><td class="mono" style="padding:12px 22px; color:var(--muted);">8</td><td style="padding:12px 10px; font-weight:700;">Пластикове відро з кришкою</td><td style="padding:12px 22px 12px 10px; color:var(--muted);">Корпус смітника.</td></tr>
+          <tr><td class="mono" style="padding:12px 22px; color:var(--muted);">9</td><td style="padding:12px 10px; font-weight:700;">Картон, клей, скотч, ножиці</td><td style="padding:12px 22px 12px 10px; color:var(--muted);">Допоміжні матеріали для механічної збірки.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="panel" style="padding:22px;">
+        <span class="badge">1.3 Принцип HC-SR04</span>
+        <h3 style="margin-top:12px; font-size:19px;">«Вуха» датчика: Trig і Echo</h3>
+        <ol style="color:var(--muted); padding-left:20px; margin:0;">
+          <li>Arduino подає короткий імпульс (10 мкс) на пін <span class="mono">Trig</span>.</li>
+          <li>Датчик випускає пачку ультразвукових хвиль.</li>
+          <li>Хвилі відбиваються від об'єкта і повертаються до <span class="mono">Echo</span>.</li>
+          <li>Arduino вимірює час між відправленням і отриманням сигналу.</li>
+          <li>Відстань = (час × швидкість звуку) / 2.</li>
+          <li>Якщо відстань &lt; 27 см — команда сервоприводу відкрити кришку.</li>
+        </ol>
+      </div>
+      <div class="panel" style="padding:22px;">
+        <span class="badge amber">Довідка</span>
+        <h3 style="margin-top:12px; font-size:19px;">Чому ділимо на 2?</h3>
+        <p style="color:var(--muted);">Хвиля проходить шлях <b>туди й назад</b> — до перешкоди і назад до приймача. Виміряний час відповідає подвоєній відстані, тож щоб отримати реальну відстань до об'єкта, результат ділять навпіл.</p>
+        <div style="background:var(--panel-2); border:1px dashed var(--line); border-radius:10px; padding:14px; font-family:var(--mono); font-size:14.5px; color:var(--ink); text-align:center;">
+          distance = 0.034 × (duration / 2)
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ALGO MIND MAP ================= -->
+<section id="algo" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Ментальна карта</div>
+    <h2 class="section-title">Алгоритм прийняття рішення</h2>
+    <p class="section-sub">Натискайте на вузли схеми — кожен крок алгоритму підсвічується і пояснюється праворуч. Це та сама логіка, яку далі реалізує програма Arduino.</p>
+
+    <div class="panel" style="padding:22px; display:grid; grid-template-columns:1.5fr 1fr; gap:20px;" id="algo-panel">
+      <div style="overflow-x:auto;">
+        <svg id="algo-svg" viewBox="0 0 760 520" style="width:100%; min-width:520px; height:auto; font-family:var(--body);">
+          <!-- connectors -->
+          <g stroke="#c7d2e6" stroke-width="2.5" fill="none" id="algo-lines">
+            <path d="M380 60 L380 110"/>
+            <path d="M380 160 L380 210"/>
+            <path d="M380 260 L380 300"/>
+            <path d="M380 300 L200 350"/>
+            <path d="M380 300 L560 350"/>
+            <path d="M200 400 L200 440"/>
+            <path d="M560 400 L560 440"/>
+            <path d="M200 470 L380 490"/>
+            <path d="M560 470 L380 490"/>
+            <path d="M380 490 C 300 300, 300 120, 380 60" stroke-dasharray="5 6" opacity=".6"/>
+          </g>
+          <!-- nodes -->
+          <g id="algo-nodes" font-size="13.5" text-anchor="middle">
+            <g class="anode" data-id="n1">
+              <rect x="290" y="16" width="180" height="44" rx="10" fill="#eef7fb" stroke="#00b8d9" stroke-width="2"/>
+              <text x="380" y="43" fill="#0a3b45" font-weight="700">Trig: імпульс 10 мкс</text>
+            </g>
+            <g class="anode" data-id="n2">
+              <rect x="280" y="112" width="200" height="48" rx="10" fill="#eef7fb" stroke="#00b8d9" stroke-width="2"/>
+              <text x="380" y="132" fill="#0a3b45" font-weight="700">Хвиля → об'єкт → Echo</text>
+              <text x="380" y="150" fill="#3a5666" font-size="11.5">pulseIn(echoPin, HIGH)</text>
+            </g>
+            <g class="anode" data-id="n3">
+              <rect x="270" y="212" width="220" height="48" rx="10" fill="#f4f0ff" stroke="#6a4cff" stroke-width="2"/>
+              <text x="380" y="232" fill="#2b1c80" font-weight="700">Обчислення відстані</text>
+              <text x="380" y="250" fill="#4d3ea6" font-size="11.5" class="mono">distance = 0.034·(t/2)</text>
+            </g>
+            <g class="anode" data-id="n4">
+              <polygon points="380,266 470,300 380,334 290,300" fill="#fff6e0" stroke="#f2a900" stroke-width="2"/>
+              <text x="380" y="296" fill="#7a5a00" font-weight="700">distance</text>
+              <text x="380" y="311" fill="#7a5a00" font-weight="700">&lt; 27 см ?</text>
+            </g>
+            <g class="anode" data-id="n5">
+              <rect x="110" y="352" width="180" height="48" rx="10" fill="#eafaf1" stroke="#1fae6b" stroke-width="2"/>
+              <text x="200" y="372" fill="#0d5c37" font-weight="700">ТАК → об'єкт близько</text>
+              <text x="200" y="390" fill="#1c7a4d" font-size="11.5">LED ON, servo → 180°</text>
+            </g>
+            <g class="anode" data-id="n6">
+              <rect x="470" y="352" width="180" height="48" rx="10" fill="#fdeaf2" stroke="#e8207a" stroke-width="2"/>
+              <text x="560" y="372" fill="#7a0f43" font-weight="700">НІ → об'єкта немає</text>
+              <text x="560" y="390" fill="#a11458" font-size="11.5">LED OFF, servo → 20°</text>
+            </g>
+            <g class="anode" data-id="n7">
+              <rect x="110" y="442" width="180" height="40" rx="10" fill="var(--panel)" stroke="#c7d2e6" stroke-width="2"/>
+              <text x="200" y="466" fill="#101526" font-weight="700">delay(1000) — пауза</text>
+            </g>
+            <g class="anode" data-id="n8">
+              <rect x="470" y="442" width="180" height="40" rx="10" fill="var(--panel)" stroke="#c7d2e6" stroke-width="2"/>
+              <text x="560" y="466" fill="#101526" font-weight="700">кришка залишається закритою</text>
+            </g>
+            <g class="anode" data-id="n9">
+              <rect x="300" y="470" width="160" height="40" rx="20" fill="#101526" stroke="#00b8d9" stroke-width="2"/>
+              <text x="380" y="494" fill="#9be8f5" font-weight="700">↻ delay(300), loop()</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div id="algo-detail" style="background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:20px; align-self:start;">
+        <span class="badge">Крок алгоритму</span>
+        <h3 id="algo-detail-title" style="margin:10px 0 8px; font-size:19px;">Оберіть вузол</h3>
+        <p id="algo-detail-text" style="color:var(--muted); margin:0;">Клікніть по будь-якому елементу ментальної карти зліва — тут з'явиться пояснення, що саме відбувається в коді на цьому етапі.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PREP ================= -->
+<section id="prep">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 2</div>
+    <h2 class="section-title">Підготовка до роботи</h2>
+    <p class="section-sub">Перш ніж братися до збірки, перевірте комплект і програмне забезпечення. Позначайте пункти — лічильник покаже вашу готовність.</p>
+
+    <div class="grid2">
+      <div class="panel" style="padding:22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <span class="badge">2.1 Комплект</span>
+          <span class="mono" id="checklist-progress" style="font-size:13.5px; color:var(--muted);">0 / 9</span>
+        </div>
+        <div style="height:8px; background:var(--panel-2); border-radius:6px; overflow:hidden; margin-bottom:16px;">
+          <div id="checklist-bar" style="height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--green)); transition:width .25s;"></div>
+        </div>
+        <div id="checklist" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <div class="panel" style="padding:22px;">
+        <span class="badge violet">2.2 Програмне забезпечення</span>
+        <h3 style="margin-top:12px; font-size:19px;">Arduino IDE</h3>
+        <p style="color:var(--muted);">На комп'ютері має бути встановлене Arduino IDE (безкоштовно на <span class="mono">arduino.cc</span>). Перевірте, що плата розпізнається при підключенні USB-кабелем.</p>
+        <div class="panel" style="padding:14px 16px; background:#fff6e0; border-color:#f2dca0; margin-top:16px;">
+          <b style="color:#8a6300;">💡 Порада</b>
+          <p style="margin:6px 0 0; color:#6b5000; font-size:15px;">Якщо плата не визначається — перевірте USB-кабель (деякі кабелі лише для заряджання, без передачі даних) і встановлені драйвери CH340/FTDI.</p>
+        </div>
+        <div style="margin-top:18px;">
+          <span class="badge amber">Мінімальні знання</span>
+          <ul style="color:var(--muted); padding-left:20px; margin-top:8px;">
+            <li>Базовий синтаксис C/C++ для Arduino</li>
+            <li>Поняття цифрового піна (INPUT/OUTPUT)</li>
+            <li>Читання простих електричних схем</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WIRING ================= -->
+<section id="wiring" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 3 · Крок 2</div>
+    <h2 class="section-title">Електрична схема підключення</h2>
+    <p class="section-sub">Наведіть курсор (або торкніться) на пін Arduino чи компонент — з'єднання підсвітиться, а внизу з'явиться пояснення.</p>
+
+    <div class="panel" style="padding:22px;">
+      <div style="overflow-x:auto;">
+        <svg id="wiring-svg" viewBox="0 0 900 480" style="width:100%; min-width:640px; height:auto;">
+          <!-- Arduino board -->
+          <rect x="40" y="140" width="220" height="220" rx="14" fill="#101526" stroke="#00b8d9" stroke-width="2"/>
+          <text x="150" y="128" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="15" fill="#101526" font-weight="700">ARDUINO UNO</text>
+          <rect x="70" y="165" width="60" height="34" rx="6" fill="#1b2440"/>
+          <text x="100" y="187" text-anchor="middle" fill="#8fb4ff" font-size="11" class="mono">USB</text>
+
+          <!-- Arduino pins (right side) -->
+          <g id="pins" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">
+            <g class="pin" data-pin="5V">
+              <line x1="260" y1="170" x2="330" y2="170" stroke="#9aa4bd" stroke-width="3"/>
+              <circle cx="260" cy="170" r="5" fill="#f2a900"/>
+              <text x="270" y="163" fill="#101526">5V</text>
+            </g>
+            <g class="pin" data-pin="GND">
+              <line x1="260" y1="200" x2="330" y2="200" stroke="#9aa4bd" stroke-width="3"/>
+              <circle cx="260" cy="200" r="5" fill="#333"/>
+              <text x="270" y="193" fill="#101526">GND</text>
+            </g>
+            <g class="pin" data-pin="D9">
+              <line x1="260" y1="240" x2="330" y2="240" stroke="#9aa4bd" stroke-width="3"/>
+              <circle cx="260" cy="240" r="5" fill="#e8207a"/>
+              <text x="270" y="233" fill="#101526">D9 → Servo</text>
+            </g>
+            <g class="pin" data-pin="D10">
+              <line x1="260" y1="270" x2="330" y2="270" stroke="#9aa4bd" stroke-width="3"/>
+              <circle cx="260" cy="270" r="5" fill="#00b8d9"/>
+              <text x="270" y="263" fill="#101526">D10 → Trig</text>
+            </g>
+            <g class="pin" data-pin="D11">
+              <line x1="260" y1="300" x2="330" y2="300" stroke="#9aa4bd" stroke-width="3"/>
+              <circle cx="260" cy="300" r="5" fill="#6a4cff"/>
+              <text x="270" y="293" fill="#101526">D11 → Echo</text>
+            </g>
+            <g class="pin" data-pin="D12">
+              <line x1="260" y1="330" x2="330" y2="330" stroke="#9aa4bd" stroke-width="3"/>
+              <circle cx="260" cy="330" r="5" fill="#1fae6b"/>
+              <text x="270" y="323" fill="#101526">D12 → LED+</text>
+            </g>
+          </g>
+
+          <!-- HC-SR04 -->
+          <g class="comp" data-comp="hc">
+            <rect x="560" y="40" width="170" height="90" rx="10" fill="#eef7fb" stroke="#00b8d9" stroke-width="2"/>
+            <circle cx="600" cy="85" r="18" fill="#cdeef7" stroke="#00b8d9"/>
+            <circle cx="690" cy="85" r="18" fill="#cdeef7" stroke="#00b8d9"/>
+            <text x="645" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0a3b45">HC-SR04</text>
+            <text x="645" y="118" text-anchor="middle" font-size="10.5" fill="#3a5666" class="mono">VCC GND Trig Echo</text>
+          </g>
+
+          <!-- Servo -->
+          <g class="comp" data-comp="servo">
+            <rect x="560" y="170" width="170" height="80" rx="10" fill="#fdeaf2" stroke="#e8207a" stroke-width="2"/>
+            <rect x="630" y="150" width="30" height="24" fill="#f6b8d1" stroke="#e8207a"/>
+            <text x="645" y="200" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7a0f43">SG90 SERVO</text>
+            <text x="645" y="222" text-anchor="middle" font-size="10.5" fill="#a11458" class="mono">VCC GND SIGNAL</text>
+          </g>
+
+          <!-- LED -->
+          <g class="comp" data-comp="led">
+            <rect x="560" y="280" width="170" height="70" rx="10" fill="#eafaf1" stroke="#1fae6b" stroke-width="2"/>
+            <circle cx="600" cy="315" r="14" fill="#c6f3da" stroke="#1fae6b"/>
+            <text x="655" y="310" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0d5c37">LED</text>
+            <text x="655" y="330" text-anchor="middle" font-size="10.5" fill="#1c7a4d" class="mono">Анод / Катод</text>
+          </g>
+
+          <!-- connection wires -->
+          <g id="wires" stroke-width="2.5" fill="none">
+            <path class="wire" data-pin="5V" data-comp="hc" d="M330 170 C 450 170, 480 65, 560 65" stroke="#f2a900"/>
+            <path class="wire" data-pin="GND" data-comp="hc" d="M330 200 C 450 200, 480 100, 560 100" stroke="#333"/>
+            <path class="wire" data-pin="D10" data-comp="hc" d="M330 270 C 470 270, 500 85, 560 85" stroke="#00b8d9"/>
+            <path class="wire" data-pin="D11" data-comp="hc" d="M330 300 C 480 300, 520 100, 560 105" stroke="#6a4cff"/>
+
+            <path class="wire" data-pin="5V" data-comp="servo" d="M330 170 C 420 170, 460 195, 560 195" stroke="#f2a900" stroke-dasharray="1 0"/>
+            <path class="wire" data-pin="GND" data-comp="servo" d="M330 200 C 420 205, 460 215, 560 215" stroke="#333"/>
+            <path class="wire" data-pin="D9" data-comp="servo" d="M330 240 C 420 230, 480 210, 560 210" stroke="#e8207a"/>
+
+            <path class="wire" data-pin="D12" data-comp="led" d="M330 330 C 420 330, 480 315, 560 315" stroke="#1fae6b"/>
+            <path class="wire" data-pin="GND" data-comp="led" d="M330 200 C 400 260, 450 330, 560 330" stroke="#333" stroke-dasharray="4 4"/>
+          </g>
+        </svg>
+      </div>
+      <div id="wiring-detail" style="margin-top:16px; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:16px 18px; color:var(--muted); font-size:15px;">
+        Наведіть на пін або компонент вище, щоб побачити деталі з'єднання.
+      </div>
+      <p style="color:var(--muted); font-size:13.5px; margin-top:10px;">⚠️ Перед увімкненням живлення обов'язково перевірте всі з'єднання — неправильне підключення живлення може пошкодити компоненти.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIMULATOR ================= -->
+<section id="simulator">
+  <div class="wrap">
+    <div class="eyebrow">Симуляція результату</div>
+    <h2 class="section-title">Живий симулятор роботи смітника</h2>
+    <p class="section-sub">Посуньте повзунок «рука наближається» і подивіться, як система реагує в реальному часі — без реального Arduino.</p>
+
+    <div class="panel" style="padding:24px;">
+      <div class="grid2" style="align-items:center; gap:30px;">
+        <div>
+          <svg id="sim-svg" viewBox="0 0 420 300" style="width:100%; height:auto;">
+            <rect x="0" y="0" width="420" height="300" rx="14" fill="#0e1424"/>
+            <!-- sensor -->
+            <rect x="20" y="130" width="60" height="40" rx="6" fill="#1b2440" stroke="#00b8d9" stroke-width="2"/>
+            <circle cx="40" cy="150" r="9" fill="#0e1424" stroke="#00b8d9" stroke-width="2"/>
+            <circle cx="65" cy="150" r="9" fill="#0e1424" stroke="#00b8d9" stroke-width="2"/>
+            <text x="50" y="185" text-anchor="middle" fill="#8fb4ff" font-size="10" class="mono">HC-SR04</text>
+            <!-- pulses -->
+            <g id="sim-pulses" stroke="#00e5ff" fill="none" stroke-width="2"></g>
+            <!-- hand -->
+            <g id="sim-hand">
+              <text x="0" y="12" font-size="34">✋</text>
+            </g>
+            <!-- servo lid -->
+            <g id="sim-servo" transform="translate(330,150)">
+              <rect x="-14" y="-10" width="28" height="20" rx="4" fill="#3a4266"/>
+              <g id="sim-lid" style="transform-origin: -14px 0px;">
+                <rect x="-14" y="-70" width="60" height="10" rx="3" fill="#c7d2e6"/>
+              </g>
+            </g>
+            <rect x="300" y="150" width="60" height="90" rx="6" fill="#232b47" stroke="#5c6580"/>
+            <!-- LED -->
+            <circle id="sim-led" cx="380" cy="40" r="14" fill="#3a4266"/>
+            <text x="380" y="66" text-anchor="middle" fill="#8fb4ff" font-size="10" class="mono">LED</text>
+          </svg>
+        </div>
+
+        <div>
+          <label class="mono" style="font-size:13.5px; color:var(--muted); display:block; margin-bottom:6px;">Відстань до руки: <b id="sim-dist-label" style="color:var(--ink);">80 см</b></label>
+          <input type="range" id="sim-range" min="0" max="150" value="80" style="width:100%; accent-color:var(--cyan);">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); font-family:var(--mono); margin-top:2px;">
+            <span>0 см</span><span style="color:var(--amber);">поріг 27 см</span><span>150 см</span>
+          </div>
+
+          <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+            <div class="panel" style="flex:1; min-width:140px; padding:14px; text-align:center;">
+              <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;">Стан LED</div>
+              <div id="sim-led-state" style="font-family:var(--head); font-size:20px; margin-top:4px; color:var(--muted);">OFF</div>
+            </div>
+            <div class="panel" style="flex:1; min-width:140px; padding:14px; text-align:center;">
+              <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;">Кут сервопривода</div>
+              <div id="sim-servo-angle" style="font-family:var(--head); font-size:20px; margin-top:4px;">20°</div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px; padding:16px; background:#0e1424; border-color:#0e1424;">
+            <div style="font-family:var(--mono); font-size:13px; color:#7fdcff; white-space:pre;" id="sim-code">if (distance &lt; 27) {
+  LED = HIGH;
+  servo → 180°;
+} else {
+  LED = LOW;
+  servo → 20°;
+}</div>
+          </div>
+          <p id="sim-explain" style="color:var(--muted); margin-top:14px; font-size:15px;">Рука ще далеко — кришка закрита, датчик просто чекає на сигнал.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEPS ================= -->
+<section id="steps" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 3</div>
+    <h2 class="section-title">Покрокова інструкція реалізації</h2>
+    <p class="section-sub">Перемикайтеся між кроками вкладками. Кожен крок ілюстрований і містить поради та застереження з оригінального завдання.</p>
+
+    <div class="panel" style="padding:0; overflow:hidden;">
+      <div id="step-tabs" style="display:flex; overflow-x:auto; border-bottom:1px solid var(--line); background:var(--panel-2);"></div>
+      <div id="step-content" style="padding:26px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CODE ================= -->
+<section id="code">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 3 · Крок 3</div>
+    <h2 class="section-title">Написання та завантаження програми</h2>
+    <p class="section-sub">Натисніть на підсвічені рядки коду — праворуч з'явиться пояснення цієї частини програми. Це той самий код, що виконується в симуляторі вище.</p>
+
+    <div class="grid2" style="align-items:start;">
+      <div class="panel" style="padding:0; overflow:hidden;">
+        <div style="background:#0e1424; color:#8fb4ff; font-family:var(--mono); font-size:12.5px; padding:10px 16px; display:flex; justify-content:space-between;">
+          <span>smart_dustbin.ino</span><span>Arduino IDE</span>
+        </div>
+        <pre id="code-block" style="margin:0; padding:18px; background:#101526; color:#dbe6ff; font-family:var(--mono); font-size:13.3px; line-height:1.7; overflow-x:auto;"></pre>
+      </div>
+      <div class="panel" style="padding:20px; position:sticky; top:70px;">
+        <span class="badge">Пояснення рядка</span>
+        <h3 id="code-detail-title" style="margin:10px 0 8px; font-size:18px;">Оберіть рядок коду</h3>
+        <p id="code-detail-text" style="color:var(--muted); margin:0;">Клікніть на будь-який підсвічений рядок зліва.</p>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-top:22px;">
+      <div class="panel" style="padding:16px 18px;">
+        <b style="color:var(--cyan-deep);">3.3–3.4</b>
+        <p style="color:var(--muted); margin:6px 0 0; font-size:14.5px;">Перевірте код (Verify ✓), підключіть Arduino USB-кабелем.</p>
+      </div>
+      <div class="panel" style="padding:16px 18px;">
+        <b style="color:var(--cyan-deep);">3.5–3.6</b>
+        <p style="color:var(--muted); margin:6px 0 0; font-size:14.5px;">Tools → Board → Arduino Uno; Tools → Port → потрібний COM/tty-порт.</p>
+      </div>
+      <div class="panel" style="padding:16px 18px;">
+        <b style="color:var(--cyan-deep);">3.7</b>
+        <p style="color:var(--muted); margin:6px 0 0; font-size:14.5px;">Натисніть Upload (→). Якщо помилка — перевірте плату/порт і чи не зайнятий порт іншою програмою.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 4</div>
+    <h2 class="section-title">Контрольні питання</h2>
+    <p class="section-sub">Перевірте розуміння матеріалу. Обирайте відповідь і одразу отримуйте пояснення.</p>
+
+    <div class="panel" style="padding:22px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div style="font-family:var(--head); font-size:18px;">Результат: <span id="quiz-score" style="color:var(--cyan-deep);">0 / 6</span></div>
+      <button class="btn ghost" id="quiz-reset" style="border:1px solid var(--cyan);">↻ Пройти ще раз</button>
+    </div>
+
+    <div id="quiz-list" style="display:flex; flex-direction:column; gap:16px;"></div>
+  </div>
+</section>
+
+<!-- ================= REPORT & IDEAS ================= -->
+<section id="report">
+  <div class="wrap">
+    <div class="grid2">
+      <div class="panel" style="padding:22px;">
+        <div class="eyebrow" style="margin-bottom:12px;">Розділ 5</div>
+        <h3 style="font-size:20px;">Вимоги до звіту</h3>
+        <ul style="color:var(--muted); padding-left:20px;">
+          <li>Назва роботи та мета</li>
+          <li>Перелік обладнання (компонентів)</li>
+          <li>Електрична схема (від руки або у Fritzing / Tinkercad)</li>
+          <li>Таблиця підключення (крок 2.2)</li>
+          <li>Текст програми з коментарями</li>
+          <li>Фото готового пристрою (опціонально)</li>
+          <li>Відповіді на контрольні питання</li>
+          <li>Висновки: що вивчили, які труднощі виникли, як подолали</li>
+        </ul>
+      </div>
+      <div class="panel" style="padding:22px;">
+        <div class="eyebrow" style="margin-bottom:12px;">Розділ 6</div>
+        <h3 style="font-size:20px;">Ідеї для модернізації</h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:10px; align-items:flex-start;"><span class="badge">🔊</span><span style="color:var(--muted); font-size:15px;"><b style="color:var(--ink);">Звуковий сигнал</b> — п'єзодинамік при відкритті кришки.</span></div>
+          <div style="display:flex; gap:10px; align-items:flex-start;"><span class="badge magenta">📶</span><span style="color:var(--muted); font-size:15px;"><b style="color:var(--ink);">Індикація заповнення</b> — другий ультразвуковий датчик усередині відра.</span></div>
+          <div style="display:flex; gap:10px; align-items:flex-start;"><span class="badge amber">🔋</span><span style="color:var(--muted); font-size:15px;"><b style="color:var(--ink);">Економія енергії</b> — sleep mode для Arduino.</span></div>
+          <div style="display:flex; gap:10px; align-items:flex-start;"><span class="badge violet">📡</span><span style="color:var(--muted); font-size:15px;"><b style="color:var(--ink);">Wi-Fi/Bluetooth</b> — ESP8266 або HC-05 для сповіщень на телефон.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REFERENCE ================= -->
+<section id="reference" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Довідник</div>
+    <h2 class="section-title">Глосарій термінів</h2>
+    <p class="section-sub">Натисніть на картку, щоб перевернути її й побачити пояснення терміна.</p>
+    <div class="grid3" id="glossary"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    STEAM-HUB · Полтавський університет економіки і торгівлі · Курс «Прикладна мікроелектроніка» · Проєкт №1 «SMART-смітник» <span class="mono">v1.0</span>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+/* ================= 1. ALGO MIND MAP ================= */
+const algoDetails = {
+  n1:{t:"Trig: імпульс 10 мкс", d:"Arduino подає короткий сигнал HIGH тривалістю 10 мікросекунд на пін Trig — це «наказ» датчику випустити пачку ультразвукових хвиль."},
+  n2:{t:"Хвиля → об'єкт → Echo", d:"Ультразвук летить уперед, відбивається від перешкоди (руки) і повертається до приймача Echo. Функція pulseIn(echoPin, HIGH) фіксує тривалість цього польоту в мікросекундах."},
+  n3:{t:"Обчислення відстані", d:"За формулою distance = 0.034 × (duration/2) переводимо час польоту звуку в сантиметри. Швидкість звуку ≈0,034 см/мкс, а ділення на 2 враховує, що шлях був подвійним (туди й назад)."},
+  n4:{t:"Перевірка порогу: 27 см", d:"Значення 27 см — умовна межа: якщо рука ближче, вважаємо це командою «відкрити». Поріг можна змінити в коді під конкретний смітник."},
+  n5:{t:"Гілка ТАК — об'єкт близько", d:"Світлодіод вмикається (сигнал користувачу «бачу тебе»), а сервопривід повертається на 180° — кришка піднімається."},
+  n6:{t:"Гілка НІ — об'єкта немає", d:"Світлодіод вимкнено, сервопривід тримає кут 20° — кришка закрита. Це стан за замовчуванням."},
+  n7:{t:"delay(1000)", d:"Система чекає одну секунду з відкритою кришкою — цього часу достатньо, щоб викинути сміття, перш ніж почнеться новий цикл вимірювання."},
+  n8:{t:"Кришка залишається закритою", d:"Якщо об'єкта немає, немає причин щось змінювати — програма одразу переходить до паузи перед новим виміром."},
+  n9:{t:"↻ delay(300) → новий цикл", d:"Коротка пауза 300 мс знижує «шум» вимірювань, після чого loop() запускається заново — і так безперервно, поки на Arduino подано живлення."}
+};
+document.querySelectorAll('#algo-nodes .anode').forEach(node=>{
+  node.style.cursor='pointer';
+  node.addEventListener('click', ()=>{
+    document.querySelectorAll('#algo-nodes .anode rect, #algo-nodes .anode polygon').forEach(s=>s.style.filter='');
+    const shape = node.querySelector('rect,polygon');
+    shape.style.filter='drop-shadow(0 0 6px rgba(0,184,217,.9))';
+    const info = algoDetails[node.dataset.id];
+    document.getElementById('algo-detail-title').textContent = info.t;
+    document.getElementById('algo-detail-text').textContent = info.d;
+  });
+});
+
+/* ================= 2. CHECKLIST ================= */
+const kitItems = [
+  "Arduino Uno — 1 шт.",
+  "HC-SR04 (ультразвуковий датчик) — 1 шт.",
+  "SG90 Servo — 1 шт.",
+  "Світлодіод (будь-якого кольору) — 1 шт.",
+  "Макетна плата (breadboard) — 1 шт.",
+  "Джампер-кабелі (папа-папа, папа-мама) — набір",
+  "USB-кабель типу A-B — 1 шт.",
+  "Пластикове відро з відкидною кришкою — 1 шт.",
+  "Картон, клей, ножиці, скотч"
+];
+const checklistEl = document.getElementById('checklist');
+kitItems.forEach((item,i)=>{
+  const row = document.createElement('label');
+  row.style.cssText = 'display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; cursor:pointer; border:1px solid var(--line); font-size:15px;';
+  row.innerHTML = `<input type="checkbox" data-idx="${i}" style="width:18px;height:18px; accent-color:var(--green);"><span>${item}</span>`;
+  checklistEl.appendChild(row);
+});
+function updateChecklist(){
+  const boxes = checklistEl.querySelectorAll('input[type=checkbox]');
+  let checked = 0;
+  boxes.forEach(b=>{
+    if(b.checked){checked++; b.closest('label').style.background='#eafaf1'; b.closest('label').style.borderColor='#9fdfc0';}
+    else {b.closest('label').style.background=''; b.closest('label').style.borderColor='var(--line)';}
+  });
+  document.getElementById('checklist-progress').textContent = checked+' / '+boxes.length;
+  document.getElementById('checklist-bar').style.width = (checked/boxes.length*100)+'%';
+}
+checklistEl.addEventListener('change', updateChecklist);
+updateChecklist();
+
+/* ================= 3. WIRING DIAGRAM ================= */
+const wiringDetails = {
+  pin: {
+    "5V":"5V живить одразу два пристрої — HC-SR04 і сервопривід SG90 — обидва працюють напряму від Arduino, без зовнішнього джерела.",
+    "GND":"Спільна земля (GND) з'єднує всі компоненти. Це критично важливо: без спільного GND сигнали «плаватимуть» і датчик даватиме хибні покази.",
+    "D9":"Цифровий ШІМ-пін D9 передає керівний імпульс на сервопривід SG90 — ширина цього імпульсу визначає кут повороту валу (0–180°).",
+    "D10":"D10 налаштований як OUTPUT — саме через нього Arduino надсилає короткий імпульс Trig, що запускає вимірювання.",
+    "D11":"D11 налаштований як INPUT — приймає сигнал Echo, за тривалістю якого обчислюється відстань до об'єкта.",
+    "D12":"D12 з'єднаний з анодом світлодіода — індикатора, що загорається при спрацюванні датчика."
+  },
+  comp: {
+    "hc":"HC-SR04: 4 дроти — VCC→5V, GND→GND, Trig→D10, Echo→D11.",
+    "servo":"SG90: 3 дроти — червоний (VCC)→5V, чорний/коричневий (GND)→GND, жовтий/помаранчевий (сигнал)→D9.",
+    "led":"LED: анод (довша ніжка, +)→D12, катод (коротша, –)→GND (бажано через резистор 220 Ом)."
+  }
+};
+const wiringDetailEl = document.getElementById('wiring-detail');
+function resetWires(){
+  document.querySelectorAll('#wiring-svg .wire').forEach(w=>{w.style.opacity='.35'; w.style.strokeWidth='2.5';});
+}
+resetWires();
+document.querySelectorAll('#wiring-svg .pin').forEach(pin=>{
+  pin.style.cursor='pointer';
+  pin.addEventListener('mouseenter', ()=>{
+    resetWires();
+    document.querySelectorAll(`#wiring-svg .wire[data-pin="${pin.dataset.pin}"]`).forEach(w=>{w.style.opacity='1'; w.style.strokeWidth='4';});
+    wiringDetailEl.textContent = wiringDetails.pin[pin.dataset.pin] || '';
+  });
+});
+document.querySelectorAll('#wiring-svg .comp').forEach(comp=>{
+  comp.style.cursor='pointer';
+  comp.addEventListener('mouseenter', ()=>{
+    resetWires();
+    document.querySelectorAll(`#wiring-svg .wire[data-comp="${comp.dataset.comp}"]`).forEach(w=>{w.style.opacity='1'; w.style.strokeWidth='4';});
+    wiringDetailEl.textContent = wiringDetails.comp[comp.dataset.comp] || '';
+  });
+});
+document.getElementById('wiring-svg').addEventListener('mouseleave', ()=>{
+  resetWires();
+  wiringDetailEl.textContent = "Наведіть на пін або компонент вище, щоб побачити деталі з'єднання.";
+});
+
+/* ================= 4. SIMULATOR ================= */
+const range = document.getElementById('sim-range');
+const hand = document.getElementById('sim-hand');
+const led = document.getElementById('sim-led');
+const ledState = document.getElementById('sim-led-state');
+const lid = document.getElementById('sim-lid');
+const servoAngle = document.getElementById('sim-servo-angle');
+const distLabel = document.getElementById('sim-dist-label');
+const explain = document.getElementById('sim-explain');
+const codeMini = document.getElementById('sim-code');
+
+function renderSim(){
+  const d = +range.value;
+  distLabel.textContent = d+' см';
+  // hand x position: 150cm -> x=90 (near sensor edge at ~x=90), 0cm -> x close to sensor (x=95)
+  const handX = 95 + (d/150)*260;
+  hand.setAttribute('transform', `translate(${handX},130)`);
+  const open = d < 27;
+  led.setAttribute('fill', open ? '#ffcf3d' : '#3a4266');
+  led.style.filter = open ? 'drop-shadow(0 0 10px #ffcf3d)' : 'none';
+  ledState.textContent = open ? 'ON' : 'OFF';
+  ledState.style.color = open ? 'var(--amber)' : 'var(--muted)';
+  const angle = open ? -70 : 0;
+  lid.style.transform = `rotate(${angle}deg)`;
+  lid.style.transition = 'transform .3s';
+  servoAngle.textContent = (open ? 180 : 20) + '°';
+  servoAngle.style.color = open ? 'var(--magenta)' : 'var(--ink)';
+  if(open){
+    explain.textContent = `Відстань ${d} см < 27 см → умова істинна: LED вмикається, сервопривід повертається на 180°, кришка відкрита.`;
+  } else {
+    explain.textContent = `Відстань ${d} см ≥ 27 см → умова хибна: LED вимкнено, сервопривід тримає 20°, кришка закрита.`;
+  }
+  // highlight relevant branch in mini code
+  const lines = open
+    ? ["if (distance &lt; 27) {","  <b style=\"color:#ffcf3d\">LED = HIGH;</b>","  <b style=\"color:#ffcf3d\">servo → 180°;</b>","} else {","  LED = LOW;","  servo → 20°;","}"]
+    : ["if (distance &lt; 27) {","  LED = HIGH;","  servo → 180°;","} else {","  <b style=\"color:#ffcf3d\">LED = LOW;</b>","  <b style=\"color:#ffcf3d\">servo → 20°;</b>","}"];
+  codeMini.innerHTML = lines.join('\n');
+  // pulse animation
+  const pulses = document.getElementById('sim-pulses');
+  pulses.innerHTML = '';
+  for(let i=0;i<3;i++){
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',70); c.setAttribute('cy',150); c.setAttribute('r', 14+i*10);
+    c.setAttribute('opacity', Math.max(0,.5-i*.15));
+    pulses.appendChild(c);
+  }
+}
+range.addEventListener('input', renderSim);
+renderSim();
+
+/* ================= 5. STEPS TABS ================= */
+const steps = [
+  {
+    icon:"🧰", title:"Крок 1 — Механічна підготовка",
+    html:`<h3 style="margin-top:0;">Механічна підготовка корпусу</h3>
+    <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+      <li>Візьміть пластикове відро з відкидною кришкою — кришка має відкриватися вгору на шарнірі.</li>
+      <li>Виріжте з картону площадку (≈5×5 см) — основу для кріплення сервопривода. Прикріпіть скотчем/клеєм до внутрішньої сторони кришки, ближче до шарніра.</li>
+      <li>Прикріпіть сервопривід SG90 до площадки так, щоб вал був зверху і обертався вільно.</li>
+      <li>Виріжте картонну «паличку-важіль» (8–10 см × 1–1,5 см). Одним кінцем — до серво-важеля (білого хрестика), іншим — до основної частини відра (не до кришки!). Це важільний механізм: сервопривід обертається → важіль піднімає кришку.</li>
+      <li>У передній частині кришки проріжте два отвори (~15 мм) під «вуха» датчика HC-SR04. Вставте отворами назовні, «вуха» дивляться вперед-вгору. Зафіксуйте.</li>
+    </ol>
+    <div class="panel" style="padding:14px 16px; background:#fff6e0; border-color:#f2dca0;">
+      <b style="color:#8a6300;">💡 Порада</b>
+      <p style="margin:6px 0 0; color:#6b5000;">Датчик має «дивитися» туди, звідки підходить людина зі сміттям. Оптимальна висота — 20–30 см від поверхні столу.</p>
+    </div>`
+  },
+  {
+    icon:"🔌", title:"Крок 2 — Електросхема",
+    html:`<h3 style="margin-top:0;">Електрична схема підключення</h3>
+    <p style="color:var(--muted);">Розмістіть Arduino Uno та макетну плату поруч з відром, з'єднання виконуйте джампер-кабелями. Повна інтерактивна схема — у розділі <a href="#wiring">«Схема»</a> вище. Послідовність:</p>
+    <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+      <li>Спочатку GND усіх пристроїв → GND Arduino (на платі три піни GND — підійде будь-який).</li>
+      <li>VCC датчика HC-SR04 і червоний провід сервопривода → пін 5V.</li>
+      <li>Trig датчика → цифровий пін D10.</li>
+      <li>Echo датчика → цифровий пін D11.</li>
+      <li>Сигнальний (жовтий/помаранчевий) провід сервопривода → цифровий пін D9.</li>
+      <li>Світлодіод: анод (довша ніжка) → D12, катод (коротша) → GND.</li>
+    </ol>
+    <div class="panel" style="padding:14px 16px; background:#fdeaea; border-color:#f2c4c4;">
+      <b style="color:#a11414;">⚠️ Увага!</b>
+      <p style="margin:6px 0 0; color:#7a0f0f;">Перед увімкненням живлення обов'язково перевірте правильність усіх з'єднань — неправильне підключення живлення може пошкодити компоненти.</p>
+    </div>`
+  },
+  {
+    icon:"💻", title:"Крок 3 — Програма",
+    html:`<h3 style="margin-top:0;">Написання та завантаження програми</h3>
+    <p style="color:var(--muted);">Повний код із поясненням кожного рядка — у розділі <a href="#code">«Код»</a> нижче. Загальна послідовність дій в Arduino IDE:</p>
+    <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+      <li>Відкрийте Arduino IDE, створіть новий файл і введіть код.</li>
+      <li>Перевірте код на помилки (кнопка Verify ✓).</li>
+      <li>Підключіть Arduino до комп'ютера USB-кабелем.</li>
+      <li>Tools → Board → Arduino Uno.</li>
+      <li>Tools → Port → потрібний COM-порт (Windows) або /dev/tty.usbmodem (Mac/Linux).</li>
+      <li>Натисніть Upload (→), щоб завантажити програму.</li>
+    </ol>
+    <div class="panel" style="padding:14px 16px; background:#fff6e0; border-color:#f2dca0;">
+      <b style="color:#8a6300;">💡 Порада</b>
+      <p style="margin:6px 0 0; color:#6b5000;">Помилка завантаження? Перевірте, чи правильно обрано плату й порт, і чи порт не зайнятий іншою програмою.</p>
+    </div>`
+  },
+  {
+    icon:"🧪", title:"Крок 4 — Тестування",
+    html:`<h3 style="margin-top:0;">Тестування та налагодження</h3>
+    <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+      <li>Від'єднайте USB (або залиште для живлення) і піднесіть руку на ≈20 см до датчика.</li>
+      <li>Спостерігайте: LED має загорітися → сервопривід підняти кришку → через 1 с кришка закритися, LED згасне.</li>
+    </ol>
+    <p style="color:var(--muted); font-weight:700; margin-bottom:10px;">Дерево діагностики несправностей:</p>
+    <div class="grid2">
+      <div class="panel" style="padding:16px; border-color:#f2dca0;">
+        <b style="color:#8a6300;">⚙️ Кришка відкривається недостатньо / занадто сильно</b>
+        <p style="color:var(--muted); margin:8px 0 0; font-size:14.5px;">→ Відрегулюйте значення <span class="mono">pos + 160</span> у коді (зменшіть/збільшіть число), або відрегулюйте механічне кріплення важеля.</p>
+      </div>
+      <div class="panel" style="padding:16px; border-color:#f2c4c4;">
+        <b style="color:#a11414;">📡 Датчик не реагує</b>
+        <p style="color:var(--muted); margin:8px 0 0; font-size:14.5px;">→ Перевірте підключення Trig/Echo → переконайтесь, що датчик спрямований правильно і на шляху немає перешкод → відкрийте Serial Monitor (9600 бод) і розкоментуйте Serial.begin(9600) / Serial.println(distance), щоб побачити реальні значення відстані.</p>
+      </div>
+    </div>
+    <p style="color:var(--muted); margin-top:14px;">Зафіксуйте всі проводи та компоненти всередині відра так, щоб вони не заважали викидати сміття і не потрапляли під кришку.</p>`
+  },
+  {
+    icon:"🎤", title:"Крок 5 — Презентація",
+    html:`<h3 style="margin-top:0;">Оформлення та презентація проєкту</h3>
+    <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+      <li>Оформіть корпус на свій смак: наклейки, розфарбування, напис «SMART DUSTBIN».</li>
+      <li>Підготуйте усну презентацію (2–3 хв): яку проблему вирішує пристрій, які компоненти використано, як працює ультразвуковий датчик, як налагоджували проєкт.</li>
+      <li>Зробіть фото або коротке відео роботи смітника для звіту.</li>
+    </ol>
+    <p style="color:var(--muted);">Успіхів у створенні вашого SMART-смітника! 🗑️🤖</p>`
+  }
+];
+const tabsEl = document.getElementById('step-tabs');
+const stepContentEl = document.getElementById('step-content');
+steps.forEach((s,i)=>{
+  const tab = document.createElement('button');
+  tab.textContent = s.icon+' '+s.title;
+  tab.dataset.idx = i;
+  tab.style.cssText = 'flex:0 0 auto; padding:14px 18px; border:none; background:transparent; font-weight:700; font-size:14.5px; border-bottom:3px solid transparent; color:var(--muted); white-space:nowrap;';
+  tab.addEventListener('click', ()=>showStep(i));
+  tabsEl.appendChild(tab);
+});
+function showStep(i){
+  stepContentEl.innerHTML = steps[i].html;
+  Array.from(tabsEl.children).forEach((t,idx)=>{
+    t.style.color = idx===i ? 'var(--cyan-deep)' : 'var(--muted)';
+    t.style.borderBottomColor = idx===i ? 'var(--cyan)' : 'transparent';
+    t.style.background = idx===i ? 'var(--panel)' : 'transparent';
+  });
+}
+showStep(0);
+
+/* ================= 6. CODE BLOCK ================= */
+const codeLines = [
+  {c:"#include &lt;Servo.h&gt;", n:"Підключення бібліотеки для керування сервоприводом — вона надає функції attach() і write()."},
+  {c:"Servo myservo;", n:"Створюємо об'єкт сервопривода з бібліотеки Servo."},
+  {c:"int pos = 20;", n:"Початковий кут 20° — стан «кришка закрита»."},
+  {c:"const int trigPin = 10;", n:"Пін Trig ультразвукового датчика — вихід сигналу."},
+  {c:"const int echoPin = 11;", n:"Пін Echo ультразвукового датчика — вхід сигналу."},
+  {c:"const int led = 12;", n:"Пін світлодіода-індикатора."},
+  {c:"long duration;", n:"Змінна для зберігання тривалості імпульсу (в мікросекундах)."},
+  {c:"float distance;", n:"Змінна для обчисленої відстані в сантиметрах (дробове число)."},
+  {c:""},
+  {c:"void setup()"},
+  {c:"{"},
+  {c:"&nbsp;&nbsp;myservo.attach(9);", n:"Прив'язуємо об'єкт сервопривода до фізичного піна D9 — тепер можна керувати кутом через myservo.write()."},
+  {c:"&nbsp;&nbsp;pinMode(trigPin, OUTPUT);", n:"Trig працює як вихід — Arduino сама надсилає сигнал через цей пін."},
+  {c:"&nbsp;&nbsp;pinMode(echoPin, INPUT);", n:"Echo працює як вхід — Arduino приймає відбитий сигнал через цей пін."},
+  {c:"&nbsp;&nbsp;pinMode(led, OUTPUT);", n:"LED — вихід, ми лише вмикаємо/вимикаємо його."},
+  {c:"&nbsp;&nbsp;myservo.write(pos);", n:"Встановлюємо початкове положення сервопривода — кришка закрита (20°) одразу після старту."},
+  {c:"}"},
+  {c:"void loop()"},
+  {c:"{"},
+  {c:"&nbsp;&nbsp;digitalWrite(trigPin, LOW);"},
+  {c:"&nbsp;&nbsp;delayMicroseconds(2);"},
+  {c:"&nbsp;&nbsp;digitalWrite(trigPin, HIGH);", n:"Формуємо короткий імпульс HIGH — саме він «вистрілює» ультразвуком у простір."},
+  {c:"&nbsp;&nbsp;delayMicroseconds(10);"},
+  {c:"&nbsp;&nbsp;digitalWrite(trigPin, LOW);"},
+  {c:"&nbsp;&nbsp;duration = pulseIn(echoPin, HIGH);", n:"pulseIn() вимірює, скільки мікросекунд пін Echo був у стані HIGH — це і є час польоту звуку туди й назад."},
+  {c:"&nbsp;&nbsp;distance = 0.034 * (duration / 2);", n:"Переводимо час у сантиметри: швидкість звуку ≈0,034 см/мкс; ділення на 2 враховує подвійний шлях хвилі (туди-назад)."},
+  {c:"&nbsp;&nbsp;if (distance &lt; 27)", n:"Ключове рішення алгоритму: якщо об'єкт ближче порогових 27 см, вважаємо це командою «відкрити кришку»."},
+  {c:"&nbsp;&nbsp;{"},
+  {c:"&nbsp;&nbsp;&nbsp;&nbsp;digitalWrite(led, HIGH);", n:"Вмикаємо світлодіод — сигнал, що датчик «побачив» об'єкт."},
+  {c:"&nbsp;&nbsp;&nbsp;&nbsp;myservo.write(pos + 160);", n:"20° + 160° = 180° — сервопривід повертається у крайнє положення, кришка повністю відкрита."},
+  {c:"&nbsp;&nbsp;&nbsp;&nbsp;delay(1000);", n:"Пауза 1 секунда — час, щоб встигнути викинути сміття, перш ніж почнеться новий цикл."},
+  {c:"&nbsp;&nbsp;}"},
+  {c:"&nbsp;&nbsp;else"},
+  {c:"&nbsp;&nbsp;{"},
+  {c:"&nbsp;&nbsp;&nbsp;&nbsp;digitalWrite(led, LOW);", n:"Вимикаємо світлодіод — об'єкта в зоні дії немає."},
+  {c:"&nbsp;&nbsp;&nbsp;&nbsp;myservo.write(pos);", n:"Повертаємо/тримаємо кут 20° — кришка закрита."},
+  {c:"&nbsp;&nbsp;}"},
+  {c:"&nbsp;&nbsp;delay(300);", n:"Коротка пауза перед наступним виміром — знижує шум і зайве навантаження на цикл."},
+  {c:"}"}
+];
+const codeBlockEl = document.getElementById('code-block');
+codeLines.forEach(line=>{
+  const div = document.createElement('div');
+  if(line.n){
+    div.innerHTML = line.c;
+    div.className = 'codeline';
+    div.style.cssText = 'cursor:pointer; border-radius:4px; padding:1px 6px; margin:0 -6px;';
+    div.addEventListener('mouseenter', ()=>div.style.background='rgba(0,184,217,.18)');
+    div.addEventListener('mouseleave', ()=>{ if(!div.classList.contains('active')) div.style.background='';});
+    div.addEventListener('click', ()=>{
+      document.querySelectorAll('.codeline').forEach(l=>{l.classList.remove('active'); l.style.background='';});
+      div.classList.add('active'); div.style.background='rgba(0,184,217,.28)';
+      document.getElementById('code-detail-title').textContent = line.c.replace(/&nbsp;/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+      document.getElementById('code-detail-text').textContent = line.n;
+    });
+  } else {
+    div.innerHTML = line.c || '&nbsp;';
+  }
+  codeBlockEl.appendChild(div);
+});
+
+/* ================= 7. QUIZ ================= */
+const quizData = [
+  {q:"Який фізичний принцип покладено в основу роботи ультразвукового датчика HC-SR04?",
+   opts:["Ефект Доплера (зміна частоти хвилі)","Відбиття ультразвукових хвиль від перешкоди і вимірювання часу їх повернення (луна-локація)","Зміна опору матеріалу під тиском","Вимірювання ємності конденсатора"], a:1,
+   exp:"Датчик випромінює ультразвук і вимірює час, за який відбита від об'єкта хвиля («луна») повертається до приймача — це і є принцип ехолокації."},
+  {q:"Чому у формулі обчислення відстані результат ділять на 2?",
+   opts:["Бо звук рухається у двох напрямках одночасно","Бо сигнал проходить шлях до об'єкта і назад, тож виміряний час відповідає подвоєній відстані","Це похибка датчика, яку компенсують","Це коефіцієнт калібрування Arduino"], a:1,
+   exp:"Хвиля долає шлях «туди» (до перешкоди) і «назад» (до приймача), тому виміряний час удвічі більший за реальний час прольоту в один бік — його ділять на 2."},
+  {q:"Що таке сервопривід і чим він відрізняється від звичайного електродвигуна?",
+   opts:["Це просто потужніший електродвигун","Двигун із точним позиціонуванням валу за кутом (0–180°), керований шириною імпульсу","Двигун, що працює лише від змінного струму","Пристрій для вимірювання відстані"], a:1,
+   exp:"На відміну від звичайного двигуна, який просто обертається, сервопривід утримує задане кутове положення — саме тому SG90 можна «наказати» стати рівно на 180° чи 20°."},
+  {q:"Для чого у схемі використовується світлодіод?",
+   opts:["Для підсвічування смітника у темряві","Як індикатор спрацювання датчика (сигналізує, що об'єкт виявлено)","Для живлення сервопривода","Для захисту Arduino від перевантаження"], a:1,
+   exp:"LED вмикається одночасно з відкриттям кришки — це візуальний індикатор того, що система «побачила» руку чи предмет."},
+  {q:"Як змінити код, щоб кришка залишалася відкритою довше (наприклад, 3 секунди)?",
+   opts:["Змінити delay(1000) на delay(3000)","Змінити pos + 160 на pos + 300","Прибрати рядок digitalWrite(led, HIGH)","Зменшити поріг distance < 27 до distance < 10"], a:0,
+   exp:"Значення delay(1000) визначає, скільки мілісекунд кришка лишається відкритою (1000 мс = 1 с). Щоб зробити 3 секунди, потрібно delay(3000)."},
+  {q:"Які ще датчики можна додати до цього проєкту, щоб зробити його «розумнішим»?",
+   opts:["Датчик рівня заповнення відра (другий ультразвуковий датчик усередині)","Датчик кольору сміття","Термометр кімнатної температури","GPS-модуль для навігації"], a:0,
+   exp:"Другий ультразвуковий датчик усередині відра дозволяє вимірювати рівень заповнення й сигналізувати, коли смітник повний — це реальна ідея з розділу модернізації."}
+];
+const quizListEl = document.getElementById('quiz-list');
+let score = 0;
+function buildQuiz(){
+  quizListEl.innerHTML = '';
+  score = 0;
+  document.getElementById('quiz-score').textContent = '0 / '+quizData.length;
+  quizData.forEach((item, qi)=>{
+    const card = document.createElement('div');
+    card.className='panel';
+    card.style.padding='20px';
+    card.innerHTML = `<div style="font-weight:700; margin-bottom:12px;">${qi+1}. ${item.q}</div>
+      <div class="opts" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="qexp" style="display:none; margin-top:12px; padding:12px 14px; border-radius:8px; font-size:14.5px;"></div>`;
+    const optsEl = card.querySelector('.opts');
+    item.opts.forEach((opt, oi)=>{
+      const b = document.createElement('button');
+      b.textContent = opt;
+      b.style.cssText = 'text-align:left; padding:11px 14px; border-radius:9px; border:1px solid var(--line); background:var(--panel-2); font-size:15px; color:var(--ink);';
+      b.addEventListener('click', ()=>{
+        if(card.dataset.answered) return;
+        card.dataset.answered='1';
+        const correct = oi===item.a;
+        b.style.borderColor = correct ? 'var(--green)' : 'var(--red)';
+        b.style.background = correct ? '#eafaf1' : '#fdeaea';
+        if(!correct){
+          const correctBtn = optsEl.children[item.a];
+          correctBtn.style.borderColor='var(--green)'; correctBtn.style.background='#eafaf1';
+        } else { score++; document.getElementById('quiz-score').textContent = score+' / '+quizData.length; }
+        const expEl = card.querySelector('.qexp');
+        expEl.style.display='block';
+        expEl.style.background = correct ? '#eafaf1' : '#fff6e0';
+        expEl.style.color = correct ? '#0d5c37' : '#6b5000';
+        expEl.innerHTML = (correct ? '✅ Правильно! ' : '❌ Не зовсім. ') + item.exp;
+        Array.from(optsEl.children).forEach(c=>c.style.cursor='default');
+      });
+      optsEl.appendChild(b);
+    });
+    quizListEl.appendChild(card);
+  });
+}
+buildQuiz();
+document.getElementById('quiz-reset').addEventListener('click', buildQuiz);
+
+/* ================= 8. GLOSSARY ================= */
+const glossary = [
+  {t:"Trig", d:"Пін ультразвукового датчика, на який Arduino подає короткий імпульс (10 мкс), щоб запустити випромінювання звукової хвилі."},
+  {t:"Echo", d:"Пін датчика, який переходить у HIGH на час, поки відбита хвиля не повернеться — цю тривалість вимірює pulseIn()."},
+  {t:"pulseIn()", d:"Вбудована функція Arduino, яка вимірює тривалість імпульсу (в мікросекундах) на заданому піні."},
+  {t:"ШІМ / PWM", d:"Широтно-імпульсна модуляція — спосіб керування сервоприводом чи яскравістю LED через зміну ширини імпульсів."},
+  {t:"Сервопривід", d:"Двигун із точним позиціонуванням валу за кутом (зазвичай 0–180°), керований шириною управляючого імпульсу."},
+  {t:"Serial Monitor", d:"Вікно в Arduino IDE для перегляду даних, які плата надсилає через Serial.println() — зручно для налагодження."},
+  {t:"Baud rate", d:"Швидкість передачі даних по послідовному порту (наприклад, 9600 бод) — має збігатися в коді й у Serial Monitor."},
+  {t:"Breadboard", d:"Макетна плата для тимчасового безпаяного з'єднання електронних компонентів."},
+  {t:"GND", d:"«Земля» — спільна точка нульового потенціалу, до якої підключають усі компоненти схеми."}
+];
+const glossaryEl = document.getElementById('glossary');
+glossary.forEach(g=>{
+  const card = document.createElement('div');
+  card.className='panel';
+  card.style.cssText='padding:20px; cursor:pointer; min-height:110px; perspective:600px;';
+  card.innerHTML = `<div class="g-front"><span class="badge violet mono">${g.t}</span></div><div class="g-back" style="display:none; color:var(--muted); font-size:14.5px; margin-top:8px;">${g.d}</div>`;
+  card.addEventListener('click', ()=>{
+    const back = card.querySelector('.g-back');
+    back.style.display = back.style.display==='none' ? 'block' : 'none';
+  });
+  glossaryEl.appendChild(card);
+});
+
+/* ================= 9. SUBNAV SCROLLSPY ================= */
+const navLinks = document.querySelectorAll('.subnav a');
+const secs = Array.from(navLinks).map(l=>document.querySelector(l.getAttribute('href'))).filter(Boolean);
+window.addEventListener('scroll', ()=>{
+  let current = secs[0];
+  secs.forEach(s=>{ if(window.scrollY + 90 >= s.offsetTop) current = s; });
+  navLinks.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+current.id));
+}, {passive:true});
+
+}); // DOMContentLoaded
+</script>
+</body>
+</html>
