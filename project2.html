@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Детектор витоку газу — Інтерактивний посібник | Прикладна мікроелектроніка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f9; --bg2:#e4eaf5; --panel:#ffffff; --panel-2:#f7f9fd; --line:#c7d2e6;
+  --ink:#101526; --muted:#5c6580;
+  --cyan:#00b8d9; --cyan-deep:#0089a8; --magenta:#e8207a; --amber:#f2a900; --violet:#6a4cff;
+  --green:#1fae6b; --red:#e23a3a;
+  --shadow: 0 1px 0 rgba(16,21,38,.04), 0 8px 24px -12px rgba(16,21,38,.18);
+  --radius: 14px; --mono:'JetBrains Mono', ui-monospace, monospace; --head:'Orbitron','Rajdhani',sans-serif; --body:'Rajdhani',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0; font-family:var(--body);
+  background:linear-gradient(var(--bg2) 1px, transparent 1px) 0 0/100% 42px,
+    linear-gradient(90deg, var(--bg2) 1px, transparent 1px) 0 0/42px 100%, var(--bg);
+  color:var(--ink); font-size:17px; line-height:1.5;
+}
+a{color:var(--cyan-deep);}
+h1,h2,h3,h4{font-family:var(--head); letter-spacing:.02em; margin:0 0 .5em;}
+.mono{font-family:var(--mono);}
+.wrap{max-width:1180px; margin:0 auto; padding:0 20px; position:relative; z-index:1;}
+
+.hero{position:relative; overflow:hidden;
+  background:radial-gradient(1200px 400px at 15% -10%, rgba(0,184,217,.18), transparent 60%),
+    radial-gradient(900px 400px at 100% 0%, rgba(232,32,122,.14), transparent 60%),
+    linear-gradient(180deg,#101526 0%, #182140 100%);
+  color:#eaf1ff; padding:56px 0 64px; border-bottom:3px solid var(--cyan);
+}
+.hero-tag{display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--cyan); border:1px solid rgba(0,184,217,.5); background:rgba(0,184,217,.08); padding:5px 12px; border-radius:100px; margin-bottom:18px;}
+.hero-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber); animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.hero h1{font-size:clamp(28px,5vw,50px); font-weight:900; margin-bottom:10px; line-height:1.05;
+  background:linear-gradient(90deg,#fff, #9be8f5 60%, #6a4cff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.hero p.lead{max-width:700px; color:#b9c4de; font-size:19px; margin-bottom:26px;}
+.hero-stats{display:flex; flex-wrap:wrap; gap:14px; margin-top:8px;}
+.hero-stat{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:10px 16px; min-width:130px;}
+.hero-stat b{display:block; font-family:var(--head); font-size:20px; color:var(--cyan);}
+.hero-stat span{font-size:12.5px; color:#9fb0d1; text-transform:uppercase; letter-spacing:.06em;}
+
+.subnav{position:sticky; top:0; z-index:50; background:rgba(238,242,249,.9); backdrop-filter:blur(8px); border-bottom:1px solid var(--line);}
+.subnav .wrap{display:flex; gap:6px; overflow-x:auto; padding:10px 20px;}
+.subnav a{white-space:nowrap; text-decoration:none; color:var(--ink); font-weight:600; font-size:14.5px; padding:7px 13px; border-radius:100px; border:1px solid transparent;}
+.subnav a:hover, .subnav a.active{border-color:var(--cyan); color:var(--cyan-deep); background:#fff;}
+
+section{padding:56px 0;}
+section.alt{background:linear-gradient(180deg, var(--panel-2), transparent);}
+.eyebrow{font-family:var(--mono); text-transform:uppercase; letter-spacing:.16em; font-size:12.5px; color:var(--magenta); font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:8px;}
+.eyebrow::before{content:''; width:22px; height:2px; background:var(--magenta); display:inline-block;}
+.section-title{font-size:clamp(22px,3vw,32px); font-weight:800; margin-bottom:6px;}
+.section-sub{color:var(--muted); max-width:780px; margin-bottom:30px; font-size:16.5px;}
+
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+.grid4{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+@media (max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr;}}
+
+.badge{display:inline-block; font-family:var(--mono); font-size:11.5px; padding:3px 9px; border-radius:6px; background:#eef7fb; color:var(--cyan-deep); border:1px solid #bfe6f0; font-weight:700; letter-spacing:.03em;}
+.badge.amber{background:#fff6e0; color:#8a6300; border-color:#f2dca0;}
+.badge.magenta{background:#fdeaf2; color:#a11458; border-color:#f5c4dc;}
+.badge.violet{background:#eeecff; color:#4a34c9; border-color:#d3ccff;}
+.badge.red{background:#fdeaea; color:#a11414; border-color:#f2c4c4;}
+.badge.green{background:#eafaf1; color:#0d5c37; border-color:#9fdfc0;}
+
+button{font-family:var(--body); cursor:pointer;}
+.btn{border:1px solid var(--cyan); background:var(--cyan); color:#fff; font-weight:700; padding:10px 18px; border-radius:9px; font-size:15px; transition:.15s;}
+.btn:hover{background:var(--cyan-deep); border-color:var(--cyan-deep);}
+.btn.ghost{background:transparent; color:var(--cyan-deep);}
+.btn.ghost:hover{background:#eaf9fc;}
+
+footer{padding:34px 0 50px; text-align:center; color:var(--muted); font-size:14px;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-tag"><span class="dot"></span>КУРС «ПРИКЛАДНА МІКРОЕЛЕКТРОНІКА» · ІНДИВІДУАЛЬНИЙ ПРОЄКТ</div>
+    <h1>Детектор витоку газу на базі Arduino</h1>
+    <p class="lead">Портативний пристрій моніторингу концентрації горючих газів (пропан, бутан, метан) на датчику MQ-2 з OLED-дисплеєм, світловою і звуковою сигналізацією.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><b>8</b><span>кроків збірки</span></div>
+      <div class="hero-stat"><b>3</b><span>рівні тривоги</span></div>
+      <div class="hero-stat"><b>I2C</b><span>дисплей SSD1306</span></div>
+      <div class="hero-stat"><b>6</b><span>контрольних питань</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="subnav">
+  <div class="wrap">
+    <a href="#theory">Теорія</a>
+    <a href="#algo">Алгоритм</a>
+    <a href="#prep">Підготовка</a>
+    <a href="#wiring">Схема</a>
+    <a href="#simulator">Симулятор</a>
+    <a href="#steps">Кроки збірки</a>
+    <a href="#code">Код</a>
+    <a href="#calibration">Калібрування</a>
+    <a href="#quiz">Контроль знань</a>
+    <a href="#reference">Довідник</a>
+  </div>
+</nav>
+
+<main id="app-root">
+
+<!-- ================= THEORY ================= -->
+<section id="theory">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 1–3</div>
+    <h2 class="section-title">Опис проєкту та технологія датчиків</h2>
+    <p class="section-sub">Пристрій безперервно контролює концентрацію горючих газів (пропан, бутан, метан, LPG) і диму. При перевищенні норми — звукова й світлова сигналізація та рівень газу на OLED-дисплеї.</p>
+
+    <div class="grid4" style="margin-bottom:26px;">
+      <div class="panel" style="padding:18px;"><span class="badge">📦</span><h4 style="font-size:16px; margin-top:10px;">Компактний корпус</h4><p style="color:var(--muted); font-size:14px; margin:0;">3D-друкований портативний корпус.</p></div>
+      <div class="panel" style="padding:18px;"><span class="badge violet">⏱️</span><h4 style="font-size:16px; margin-top:10px;">Реальний час</h4><p style="color:var(--muted); font-size:14px; margin:0;">Постійне відображення рівня газу на дисплеї.</p></div>
+      <div class="panel" style="padding:18px;"><span class="badge amber">🚦</span><h4 style="font-size:16px; margin-top:10px;">3 рівні сигналізації</h4><p style="color:var(--muted); font-size:14px; margin:0;">Зелений/червоний LED + зумер.</p></div>
+      <div class="panel" style="padding:18px;"><span class="badge green">🔋</span><h4 style="font-size:16px; margin-top:10px;">Автономність</h4><p style="color:var(--muted); font-size:14px; margin:0;">Живлення від акумулятора 9В або USB.</p></div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:22px;">
+      <div class="panel" style="padding:22px;">
+        <span class="badge">3.1 MQ-2</span>
+        <h3 style="margin-top:12px; font-size:19px;">Хімічний резистивний датчик</h3>
+        <p style="color:var(--muted);">Напівпровідниковий датчик: при контакті з цільовими газами змінюється опір чутливого шару <span class="mono">SnO₂</span>. Час прогріву — 20–60 с для стабільних показань. Діапазон вимірювання — 300–10 000 ppm.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <span class="badge mono">AO — аналоговий вихід 0–5В</span>
+          <span class="badge mono violet">DO — цифровий пороговий сигнал</span>
+        </div>
+      </div>
+      <div class="panel" style="padding:22px;">
+        <span class="badge magenta">3.2 OLED SSD1306</span>
+        <h3 style="margin-top:12px; font-size:19px;">Дисплей на шині I2C</h3>
+        <p style="color:var(--muted);">128×64 пікселів. Обмін даними — по двох лініях: <span class="mono">SCL</span> (тактовий сигнал) і <span class="mono">SDA</span> (дані). I2C-адреса зазвичай <span class="mono">0x3C</span> або <span class="mono">0x3D</span>. Живлення 3.3–5В.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:22px;">
+      <span class="badge amber">3.3 Зумер</span>
+      <h3 style="margin-top:12px; font-size:19px;">Активний vs пасивний</h3>
+      <div class="grid2">
+        <div>
+          <b style="color:var(--green);">Активний зумер</b>
+          <p style="color:var(--muted); margin:6px 0 0;">Подає звук просто при подачі живлення (HIGH/LOW) — простіше у використанні, але одна фіксована частота.</p>
+        </div>
+        <div>
+          <b style="color:var(--magenta);">Пасивний зумер</b>
+          <p style="color:var(--muted); margin:6px 0 0;">Потребує частотного сигналу — керується функцією <span class="mono">tone(pin, freq, duration)</span>, дозволяє відтворювати мелодії й різні тони.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:0; overflow:hidden; margin-top:22px;">
+      <div style="padding:16px 22px; border-bottom:1px solid var(--line); background:var(--panel-2);"><span class="badge violet">Розділ 2 · Необхідні компоненти</span></div>
+      <table style="width:100%; border-collapse:collapse; font-size:15px;">
+        <thead><tr style="background:var(--panel-2); text-align:left;"><th style="padding:10px 22px;">№</th><th style="padding:10px;">Компонент</th><th style="padding:10px;">К-сть</th><th style="padding:10px 22px 10px 10px;">Опис/Примітка</th></tr></thead>
+        <tbody id="parts-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ALGO MIND MAP ================= -->
+<section id="algo" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Ментальна карта</div>
+    <h2 class="section-title">Алгоритм ухвалення рішення в loop()</h2>
+    <p class="section-sub">Натискайте на вузли схеми — праворуч з'явиться пояснення цього кроку алгоритму та відповідний фрагмент коду.</p>
+
+    <div class="panel" style="padding:22px; display:grid; grid-template-columns:1.5fr 1fr; gap:20px;">
+      <div style="overflow-x:auto;">
+        <svg id="algo-svg" viewBox="0 0 860 560" style="width:100%; min-width:560px; height:auto;">
+          <g stroke="#c7d2e6" stroke-width="2.5" fill="none">
+            <path d="M450 64 L450 100"/>
+            <path d="M450 100 L680 128" />
+            <path d="M450 160 L450 210"/>
+            <path d="M450 210 L680 238"/>
+            <path d="M450 260 L450 330" />
+            <path d="M680 158 L740 400"/>
+            <path d="M680 268 L720 400"/>
+            <path d="M450 380 L700 405"/>
+            <path d="M700 430 L490 470"/>
+            <path d="M490 500 L490 530"/>
+            <path d="M490 530 C 300 530, 130 300, 350 70" stroke-dasharray="5 6" opacity=".6"/>
+          </g>
+          <g font-size="13" text-anchor="middle">
+            <g class="anode" data-id="n1">
+              <rect x="330" y="18" width="240" height="46" rx="10" fill="#eef7fb" stroke="#00b8d9" stroke-width="2"/>
+              <text x="450" y="38" fill="#0a3b45" font-weight="700">sensorValue = analogRead(A0)</text>
+              <text x="450" y="55" fill="#3a5666" font-size="11">зчитуємо MQ-2</text>
+            </g>
+            <g class="anode" data-id="n2">
+              <polygon points="450,100 570,140 450,180 330,140" fill="#fff6e0" stroke="#f2a900" stroke-width="2"/>
+              <text x="450" y="135" fill="#7a5a00" font-weight="700">≥ DANGER</text>
+              <text x="450" y="150" fill="#7a5a00" font-size="11">(600)?</text>
+            </g>
+            <g class="anode" data-id="n3">
+              <rect x="580" y="108" width="200" height="46" rx="10" fill="#fdeaea" stroke="#e23a3a" stroke-width="2"/>
+              <text x="680" y="128" fill="#7a0f0f" font-weight="700">ТАК → triggerAlarm()</text>
+              <text x="680" y="145" fill="#a11414" font-size="11">red LED, tone(1500Hz)</text>
+            </g>
+            <g class="anode" data-id="n4">
+              <polygon points="450,210 570,250 450,290 330,250" fill="#fff6e0" stroke="#f2a900" stroke-width="2"/>
+              <text x="450" y="245" fill="#7a5a00" font-weight="700">≥ WARNING</text>
+              <text x="450" y="260" fill="#7a5a00" font-size="11">(300)?</text>
+            </g>
+            <g class="anode" data-id="n5">
+              <rect x="580" y="218" width="200" height="46" rx="10" fill="#fff6e0" stroke="#f2a900" stroke-width="2"/>
+              <text x="680" y="238" fill="#8a6300" font-weight="700">ТАК → warningIndication()</text>
+              <text x="680" y="255" fill="#8a6300" font-size="11">red LED блимає</text>
+            </g>
+            <g class="anode" data-id="n6">
+              <rect x="330" y="332" width="240" height="46" rx="10" fill="#eafaf1" stroke="#1fae6b" stroke-width="2"/>
+              <text x="450" y="352" fill="#0d5c37" font-weight="700">НІ → normalState()</text>
+              <text x="450" y="369" fill="#1c7a4d" font-size="11">green LED ON, buzzer тихий</text>
+            </g>
+            <g class="anode" data-id="n7">
+              <rect x="590" y="378" width="220" height="46" rx="10" fill="#f4f0ff" stroke="#6a4cff" stroke-width="2"/>
+              <text x="700" y="398" fill="#2b1c80" font-weight="700">updateDisplay()</text>
+              <text x="700" y="415" fill="#4d3ea6" font-size="11">оновлення OLED-екрана</text>
+            </g>
+            <g class="anode" data-id="n8">
+              <rect x="400" y="452" width="180" height="42" rx="20" fill="#101526" stroke="#00b8d9" stroke-width="2"/>
+              <text x="490" y="478" fill="#9be8f5" font-weight="700">delay(1000) → loop()</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div id="algo-detail" style="background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:20px; align-self:start;">
+        <span class="badge">Крок алгоритму</span>
+        <h3 id="algo-detail-title" style="margin:10px 0 8px; font-size:19px;">Оберіть вузол</h3>
+        <p id="algo-detail-text" style="color:var(--muted); margin:0;">Клікніть по будь-якому елементу ментальної карти зліва.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PREP ================= -->
+<section id="prep">
+  <div class="wrap">
+    <div class="eyebrow">Крок 1–2</div>
+    <h2 class="section-title">Підготовка робочого місця та бібліотек</h2>
+    <p class="section-sub">Перевірте комплект і встановіть потрібні бібліотеки Arduino IDE перед збіркою.</p>
+
+    <div class="grid2">
+      <div class="panel" style="padding:22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <span class="badge">Комплект компонентів</span>
+          <span class="mono" id="checklist-progress" style="font-size:13.5px; color:var(--muted);">0 / 12</span>
+        </div>
+        <div style="height:8px; background:var(--panel-2); border-radius:6px; overflow:hidden; margin-bottom:16px;">
+          <div id="checklist-bar" style="height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--green)); transition:width .25s;"></div>
+        </div>
+        <div id="checklist" style="display:flex; flex-direction:column; gap:8px; max-height:340px; overflow-y:auto;"></div>
+      </div>
+
+      <div class="panel" style="padding:22px;">
+        <span class="badge violet">Крок 2 · Бібліотеки Arduino IDE</span>
+        <h3 style="margin-top:12px; font-size:19px;">Встановлення Adafruit SSD1306</h3>
+        <ol style="color:var(--muted); padding-left:20px; line-height:1.9;">
+          <li>Відкрийте Arduino IDE → <span class="mono">Sketch → Include Library → Manage Libraries...</span></li>
+          <li>У пошуку введіть: <span class="mono">Adafruit SSD1306</span></li>
+          <li>Встановіть бібліотеку <b>Adafruit SSD1306 by Adafruit</b></li>
+          <li>Також встановіть залежну бібліотеку <b>Adafruit GFX Library</b> (зазвичай ставиться автоматично)</li>
+        </ol>
+        <div class="panel" style="padding:14px 16px; background:#fff6e0; border-color:#f2dca0;">
+          <b style="color:#8a6300;">💡 Порада</b>
+          <p style="margin:6px 0 0; color:#6b5000;">Без цих бібліотек скетч не скомпілюється — Arduino IDE покаже помилку «Adafruit_SSD1306.h: No such file or directory».</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WIRING ================= -->
+<section id="wiring" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 4 · Кроки 3–5</div>
+    <h2 class="section-title">Схема підключень (Wiring)</h2>
+    <p class="section-sub">Наведіть на пін Arduino Nano або на компонент — з'єднання підсвітиться, а внизу з'явиться пояснення.</p>
+
+    <div class="panel" style="padding:22px;">
+      <div style="overflow-x:auto;">
+        <svg id="wiring-svg" viewBox="0 0 940 500" style="width:100%; min-width:680px; height:auto;">
+          <rect x="40" y="120" width="200" height="260" rx="14" fill="#101526" stroke="#00b8d9" stroke-width="2"/>
+          <text x="140" y="108" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="14" fill="#101526" font-weight="700">ARDUINO NANO</text>
+          <rect x="65" y="145" width="55" height="30" rx="6" fill="#1b2440"/>
+          <text x="92" y="165" text-anchor="middle" fill="#8fb4ff" font-size="10" class="mono">USB</text>
+
+          <g id="pins" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">
+            <g class="pin" data-pin="5V"><line x1="240" y1="150" x2="320" y2="150" stroke="#9aa4bd" stroke-width="3"/><circle cx="240" cy="150" r="5" fill="#f2a900"/><text x="250" y="144" fill="#101526">5V</text></g>
+            <g class="pin" data-pin="GND"><line x1="240" y1="178" x2="320" y2="178" stroke="#9aa4bd" stroke-width="3"/><circle cx="240" cy="178" r="5" fill="#333"/><text x="250" y="172" fill="#101526">GND</text></g>
+            <g class="pin" data-pin="A0"><line x1="240" y1="206" x2="320" y2="206" stroke="#9aa4bd" stroke-width="3"/><circle cx="240" cy="206" r="5" fill="#00b8d9"/><text x="250" y="200" fill="#101526">A0 → MQ-2 AO</text></g>
+            <g class="pin" data-pin="A4"><line x1="240" y1="234" x2="320" y2="234" stroke="#9aa4bd" stroke-width="3"/><circle cx="240" cy="234" r="5" fill="#6a4cff"/><text x="250" y="228" fill="#101526">A4 → SDA</text></g>
+            <g class="pin" data-pin="A5"><line x1="240" y1="262" x2="320" y2="262" stroke="#9aa4bd" stroke-width="3"/><circle cx="240" cy="262" r="5" fill="#6a4cff"/><text x="250" y="256" fill="#101526">A5 → SCL</text></g>
+            <g class="pin" data-pin="D8"><line x1="240" y1="290" x2="320" y2="290" stroke="#9aa4bd" stroke-width="3"/><circle cx="240" cy="290" r="5" fill="#f2a900"/><text x="250" y="284" fill="#101526">D8 → Buzzer</text></g>
+            <g class="pin" data-pin="D9"><line x1="240" y1="318" x2="320" y2="318" stroke="#9aa4bd" stroke-width="3"/><circle cx="240" cy="318" r="5" fill="#1fae6b"/><text x="250" y="312" fill="#101526">D9 → LED зел.</text></g>
+            <g class="pin" data-pin="D10"><line x1="240" y1="346" x2="320" y2="346" stroke="#9aa4bd" stroke-width="3"/><circle cx="240" cy="346" r="5" fill="#e23a3a"/><text x="250" y="340" fill="#101526">D10 → LED черв.</text></g>
+          </g>
+
+          <g class="comp" data-comp="mq2">
+            <rect x="560" y="20" width="180" height="80" rx="10" fill="#eef7fb" stroke="#00b8d9" stroke-width="2"/>
+            <circle cx="650" cy="60" r="22" fill="#cdeef7" stroke="#00b8d9"/>
+            <text x="650" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#0a3b45">MQ-2</text>
+            <text x="650" y="94" text-anchor="middle" font-size="10" fill="#3a5666" class="mono">VCC GND AO DO</text>
+          </g>
+          <g class="comp" data-comp="oled">
+            <rect x="560" y="120" width="180" height="80" rx="10" fill="#f4f0ff" stroke="#6a4cff" stroke-width="2"/>
+            <rect x="585" y="138" width="130" height="46" rx="4" fill="#1b1a33" stroke="#6a4cff"/>
+            <text x="650" y="164" text-anchor="middle" font-size="9" fill="#9be8f5" class="mono">OLED SSD1306</text>
+            <text x="650" y="214" text-anchor="middle" font-size="10" fill="#4d3ea6" class="mono">VCC GND SCL SDA</text>
+          </g>
+          <g class="comp" data-comp="buzzer">
+            <rect x="560" y="220" width="180" height="70" rx="10" fill="#fff6e0" stroke="#f2a900" stroke-width="2"/>
+            <circle cx="600" cy="255" r="16" fill="#ffe9b3" stroke="#f2a900"/>
+            <text x="670" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="#7a5a00">BUZZER</text>
+            <text x="670" y="270" text-anchor="middle" font-size="10" fill="#8a6300" class="mono">VCC(+) GND(−)</text>
+          </g>
+          <g class="comp" data-comp="green">
+            <rect x="560" y="310" width="180" height="60" rx="10" fill="#eafaf1" stroke="#1fae6b" stroke-width="2"/>
+            <circle cx="600" cy="340" r="13" fill="#c6f3da" stroke="#1fae6b"/>
+            <text x="670" y="336" text-anchor="middle" font-size="12" font-weight="700" fill="#0d5c37">LED зелений</text>
+            <text x="670" y="354" text-anchor="middle" font-size="9.5" fill="#1c7a4d" class="mono">через резистор 220 Ом</text>
+          </g>
+          <g class="comp" data-comp="red">
+            <rect x="560" y="390" width="180" height="60" rx="10" fill="#fdeaea" stroke="#e23a3a" stroke-width="2"/>
+            <circle cx="600" cy="420" r="13" fill="#f7c9c9" stroke="#e23a3a"/>
+            <text x="670" y="416" text-anchor="middle" font-size="12" font-weight="700" fill="#7a0f0f">LED червоний</text>
+            <text x="670" y="434" text-anchor="middle" font-size="9.5" fill="#a11414" class="mono">через резистор 220 Ом</text>
+          </g>
+
+          <g id="wires" stroke-width="2.5" fill="none">
+            <path class="wire" data-pin="5V" data-comp="mq2" d="M320 150 C 440 150, 480 55, 560 55" stroke="#f2a900"/>
+            <path class="wire" data-pin="GND" data-comp="mq2" d="M320 178 C 440 178, 480 80, 560 80" stroke="#333"/>
+            <path class="wire" data-pin="A0" data-comp="mq2" d="M320 206 C 460 206, 500 65, 560 65" stroke="#00b8d9"/>
+
+            <path class="wire" data-pin="5V" data-comp="oled" d="M320 150 C 420 150, 460 150, 560 150" stroke="#f2a900" stroke-dasharray="2 0"/>
+            <path class="wire" data-pin="GND" data-comp="oled" d="M320 178 C 420 178, 460 170, 560 170" stroke="#333"/>
+            <path class="wire" data-pin="A5" data-comp="oled" d="M320 262 C 460 262, 500 150, 560 150" stroke="#6a4cff"/>
+            <path class="wire" data-pin="A4" data-comp="oled" d="M320 234 C 460 234, 500 165, 560 165" stroke="#6a4cff"/>
+
+            <path class="wire" data-pin="D8" data-comp="buzzer" d="M320 290 C 440 290, 480 255, 560 255" stroke="#f2a900"/>
+            <path class="wire" data-pin="GND" data-comp="buzzer" d="M320 178 C 400 220, 450 275, 560 275" stroke="#333" stroke-dasharray="4 4"/>
+
+            <path class="wire" data-pin="D9" data-comp="green" d="M320 318 C 440 318, 480 340, 560 340" stroke="#1fae6b"/>
+            <path class="wire" data-pin="GND" data-comp="green" d="M320 178 C 380 250, 450 340, 560 355" stroke="#333" stroke-dasharray="4 4"/>
+
+            <path class="wire" data-pin="D10" data-comp="red" d="M320 346 C 440 346, 480 420, 560 420" stroke="#e23a3a"/>
+            <path class="wire" data-pin="GND" data-comp="red" d="M320 178 C 380 270, 460 400, 560 435" stroke="#333" stroke-dasharray="4 4"/>
+          </g>
+        </svg>
+      </div>
+      <div id="wiring-detail" style="margin-top:16px; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:16px 18px; color:var(--muted); font-size:15px;">
+        Наведіть на пін або компонент вище, щоб побачити деталі з'єднання.
+      </div>
+      <p style="color:var(--muted); font-size:13.5px; margin-top:10px;">💡 Якщо OLED-дисплей не працює — перевірте I2C-адресу (0x3C або 0x3D) за допомогою скетчу I2C Scanner.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIMULATOR ================= -->
+<section id="simulator">
+  <div class="wrap">
+    <div class="eyebrow">Симуляція результату</div>
+    <h2 class="section-title">Живий симулятор роботи детектора</h2>
+    <p class="section-sub">Посуньте повзунок «концентрація газу» — подивіться, як система реагує: стан LED, зумера і вміст OLED-екрана в реальному часі.</p>
+
+    <div class="panel" style="padding:24px;">
+      <div class="grid2" style="align-items:center; gap:30px;">
+        <div>
+          <!-- fake OLED screen -->
+          <div style="background:#101526; border-radius:14px; padding:20px; text-align:center;">
+            <div style="background:#000; border-radius:6px; padding:14px; display:inline-block; width:260px;">
+              <div class="mono" style="color:#7fffea; font-size:11px; letter-spacing:.05em; text-align:left;">=== GAS DETECTOR ===</div>
+              <div class="mono" style="color:#7fffea; font-size:13px; text-align:left; margin-top:10px;">Level: <span id="sim-ppm">120</span> ppm</div>
+              <div style="border:1px solid #7fffea; border-radius:2px; height:10px; margin-top:8px; overflow:hidden;">
+                <div id="sim-bar" style="height:100%; width:12%; background:#7fffea;"></div>
+              </div>
+              <div class="mono" style="color:#7fffea; font-size:13px; text-align:left; margin-top:10px;">Status: <b id="sim-status-text">NORMAL</b></div>
+              <div class="mono" style="color:#7fffea; font-size:10.5px; text-align:left; margin-top:8px;" id="sim-hint">Monitoring...</div>
+            </div>
+            <div style="display:flex; justify-content:center; gap:24px; margin-top:18px;">
+              <div style="text-align:center;">
+                <div id="sim-green" style="width:26px; height:26px; border-radius:50%; background:#274d3a; margin:0 auto;"></div>
+                <span class="mono" style="font-size:10px; color:#8fb4ff;">GREEN</span>
+              </div>
+              <div style="text-align:center;">
+                <div id="sim-red" style="width:26px; height:26px; border-radius:50%; background:#4d2727; margin:0 auto;"></div>
+                <span class="mono" style="font-size:10px; color:#8fb4ff;">RED</span>
+              </div>
+              <div style="text-align:center;">
+                <div id="sim-buzzer" style="font-size:24px;">🔇</div>
+                <span class="mono" style="font-size:10px; color:#8fb4ff;">BUZZER</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="mono" style="font-size:13.5px; color:var(--muted); display:block; margin-bottom:6px;">Концентрація газу: <b id="sim-dist-label" style="color:var(--ink);">120 ppm</b></label>
+          <input type="range" id="sim-range" min="0" max="1000" value="120" style="width:100%; accent-color:var(--cyan);">
+          <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); font-family:var(--mono); margin-top:2px;">
+            <span>0</span><span style="color:var(--amber);">WARNING 300</span><span style="color:var(--red);">DANGER 600</span><span>1000</span>
+          </div>
+
+          <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+            <div class="panel" style="flex:1; min-width:140px; padding:14px; text-align:center;">
+              <div style="font-size:12px; color:var(--muted); text-transform:uppercase;">Статус</div>
+              <div id="sim-status-badge" style="font-family:var(--head); font-size:18px; margin-top:4px;">NORMAL</div>
+            </div>
+            <div class="panel" style="flex:1; min-width:140px; padding:14px; text-align:center;">
+              <div style="font-size:12px; color:var(--muted); text-transform:uppercase;">Функція</div>
+              <div id="sim-func" style="font-family:var(--mono); font-size:15px; margin-top:6px;">normalState()</div>
+            </div>
+          </div>
+
+          <p id="sim-explain" style="color:var(--muted); margin-top:16px; font-size:15px;">Повітря чисте — зелений LED увімкнено, зумер тихий.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEPS ================= -->
+<section id="steps" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 5</div>
+    <h2 class="section-title">Покрокові інструкції зі збірки</h2>
+    <p class="section-sub">Перемикайтеся між кроками вкладками — від підготовки місця до монтажу в корпус.</p>
+
+    <div class="panel" style="padding:0; overflow:hidden;">
+      <div id="step-tabs" style="display:flex; overflow-x:auto; border-bottom:1px solid var(--line); background:var(--panel-2);"></div>
+      <div id="step-content" style="padding:26px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CODE ================= -->
+<section id="code">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 6–7</div>
+    <h2 class="section-title">Програмний код і пояснення</h2>
+    <p class="section-sub">Оберіть вкладку з частиною коду, потім клікніть на підсвічений рядок — праворуч з'явиться пояснення.</p>
+
+    <div class="grid2" style="align-items:start;">
+      <div class="panel" style="padding:0; overflow:hidden;">
+        <div id="code-tabs" style="display:flex; background:#0e1424; overflow-x:auto;"></div>
+        <pre id="code-block" style="margin:0; padding:18px; background:#101526; color:#dbe6ff; font-family:var(--mono); font-size:12.8px; line-height:1.65; overflow-x:auto; max-height:520px;"></pre>
+      </div>
+      <div class="panel" style="padding:20px; position:sticky; top:70px;">
+        <span class="badge">Пояснення рядка</span>
+        <h3 id="code-detail-title" style="margin:10px 0 8px; font-size:18px;">Оберіть рядок коду</h3>
+        <p id="code-detail-text" style="color:var(--muted); margin:0;">Клікніть на будь-який підсвічений рядок зліва.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:0; overflow:hidden; margin-top:22px;">
+      <div style="padding:16px 22px; border-bottom:1px solid var(--line); background:var(--panel-2);"><span class="badge violet">Розділ 7 · Призначення секцій коду</span></div>
+      <table style="width:100%; border-collapse:collapse; font-size:15px;">
+        <tbody id="code-sections-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CALIBRATION ================= -->
+<section id="calibration" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 8 · Крок 7</div>
+    <h2 class="section-title">Калібрування та тестування</h2>
+    <p class="section-sub">Правильні порогові значення — ключ до надійної роботи детектора. Ось як їх визначити.</p>
+
+    <div class="grid2" style="margin-bottom:22px;">
+      <div class="panel" style="padding:22px;">
+        <span class="badge">8.1 Базовий рівень</span>
+        <ol style="color:var(--muted); padding-left:20px; line-height:1.9;">
+          <li>Увімкніть пристрій у приміщенні з чистим повітрям.</li>
+          <li>Запишіть значення з Serial Monitor (зазвичай 80–150).</li>
+          <li>Встановіть <span class="mono">BASELINE_VALUE</span> рівним цьому значенню.</li>
+        </ol>
+      </div>
+      <div class="panel" style="padding:22px;">
+        <span class="badge red">8.2 Тест із газом</span>
+        <ol style="color:var(--muted); padding-left:20px; line-height:1.9;">
+          <li>Використовуйте запальничку з бутаном (без полум'я) або тестовий газ.</li>
+          <li>Піднесіть газ до датчика на відстань 10–20 см.</li>
+          <li>Спостерігайте зміну показань на дисплеї й Serial Monitor.</li>
+          <li>Відрегулюйте <span class="mono">DANGER_THRESHOLD</span> так, щоб тривога спрацьовувала при помітній концентрації.</li>
+        </ol>
+        <div class="panel" style="padding:12px 14px; background:#fdeaea; border-color:#f2c4c4; margin-top:6px;">
+          <b style="color:#a11414;">⚠️ Увага!</b>
+          <span style="color:#7a0f0f; font-size:14px;"> Тестуйте лише у добре провітрюваному приміщенні.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:0; overflow:hidden; margin-bottom:26px;">
+      <div style="padding:16px 22px; border-bottom:1px solid var(--line); background:var(--panel-2);"><span class="badge amber">8.3 Орієнтовні значення MQ-2</span></div>
+      <table style="width:100%; border-collapse:collapse; font-size:15px;">
+        <thead><tr style="background:var(--panel-2); text-align:left;"><th style="padding:10px 22px;">Умова</th><th style="padding:10px 22px 10px 10px;">Значення MQ-2 (приблизно)</th></tr></thead>
+        <tbody id="calib-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel" style="padding:22px;">
+      <span class="badge green">Розділ 10 · Чекліст здачі проєкту</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0;">
+        <span></span><span class="mono" id="final-progress" style="font-size:13.5px; color:var(--muted);">0 / 8</span>
+      </div>
+      <div style="height:8px; background:var(--panel-2); border-radius:6px; overflow:hidden; margin-bottom:16px;">
+        <div id="final-bar" style="height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--green)); transition:width .25s;"></div>
+      </div>
+      <div id="final-checklist" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="eyebrow">Контроль знань</div>
+    <h2 class="section-title">Контрольні питання</h2>
+    <p class="section-sub">Перевірте розуміння матеріалу — обирайте відповідь і одразу отримуйте пояснення.</p>
+
+    <div class="panel" style="padding:22px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div style="font-family:var(--head); font-size:18px;">Результат: <span id="quiz-score" style="color:var(--cyan-deep);">0 / 6</span></div>
+      <button class="btn ghost" id="quiz-reset" style="border:1px solid var(--cyan);">↻ Пройти ще раз</button>
+    </div>
+    <div id="quiz-list" style="display:flex; flex-direction:column; gap:16px;"></div>
+  </div>
+</section>
+
+<!-- ================= IMPROVEMENTS ================= -->
+<section id="improvements" class="alt">
+  <div class="wrap">
+    <div class="eyebrow">Розділ 9</div>
+    <h2 class="section-title">Можливі поліпшення</h2>
+    <p class="section-sub">Ідеї для продовження проєкту, з орієнтовною складністю реалізації.</p>
+    <div class="grid3" id="improvements-grid"></div>
+  </div>
+</section>
+
+<!-- ================= REFERENCE ================= -->
+<section id="reference">
+  <div class="wrap">
+    <div class="eyebrow">Довідник</div>
+    <h2 class="section-title">Глосарій термінів</h2>
+    <p class="section-sub">Натисніть на картку, щоб перевернути її й побачити пояснення терміна.</p>
+    <div class="grid3" id="glossary"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    STEAM-HUB · Полтавський університет економіки і торгівлі · Курс «Прикладна мікроелектроніка» · Індивідуальний проєкт «Детектор витоку газу» <span class="mono">v1.0</span>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+/* ================= 0. PARTS TABLE ================= */
+const parts = [
+  ["1","Arduino Nano","1","Основний мікроконтролер (можна замінити на Uno)"],
+  ["2","Датчик MQ-2","1","Датчик горючих газів та диму з цифровим та аналоговим виходом"],
+  ["3","OLED-дисплей 0.96\"","1","I2C інтерфейс (128×64 пікселів, SSD1306)"],
+  ["4","Зумер (Buzzer)","1","Активний або пасивний (з вбудованим генератором)"],
+  ["5","Світлодіод зелений","1","Індикація нормального стану (3 мм або 5 мм)"],
+  ["6","Світлодіод червоний","1","Індикація тривоги (3 мм або 5 мм)"],
+  ["7","Резистор 220 Ом","2","Обмеження струму для світлодіодів"],
+  ["8","Резистор 10 кОм","1","Підтягуючий резистор (за потреби)"],
+  ["9","Макетна плата (Breadboard)","1","Для збірки та тестування"],
+  ["10","Перемички (Dupont wires)","20+","Male-male, male-female"],
+  ["11","Акумулятор 9В + кліпса","1","Автономне живлення"],
+  ["12","Корпус (3D-друк)","1","Опціонально — для фінального вигляду"]
+];
+const partsBody = document.getElementById('parts-tbody');
+parts.forEach(([n,name,qty,note])=>{
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="mono" style="padding:10px 22px; color:var(--muted);">${n}</td>
+    <td style="padding:10px; font-weight:700;">${name}</td>
+    <td class="mono" style="padding:10px; color:var(--muted);">${qty}</td>
+    <td style="padding:10px 22px 10px 10px; color:var(--muted);">${note}</td>`;
+  partsBody.appendChild(tr);
+});
+
+/* ================= 1. ALGO MIND MAP ================= */
+const algoDetails = {
+  n1:{t:"sensorValue = analogRead(A0)", d:"Arduino зчитує аналогове значення з піна A0, до якого підключений вихід AO датчика MQ-2. Це число (0–1023) відображає поточну концентрацію газу в повітрі."},
+  n2:{t:"Перевірка: sensorValue ≥ DANGER_THRESHOLD (600)?", d:"Перша й найважливіша перевірка алгоритму. Якщо показання датчика досягли небезпечного порогу — система негайно переходить у режим тривоги, минаючи інші перевірки."},
+  n3:{t:"ТАК → triggerAlarm()", d:"Небезпечний рівень газу виявлено: зелений LED вимикається, червоний вмикається, а функція tone(buzzerPin, 1500, 500) генерує гучний звуковий сигнал 1500 Гц тривалістю 500 мс."},
+  n4:{t:"Перевірка: sensorValue ≥ WARNING_THRESHOLD (300)?", d:"Якщо небезпеки ще немає, перевіряється проміжний поріг попередження. Це дає користувачу час відреагувати ще до критичної концентрації."},
+  n5:{t:"ТАК → warningIndication()", d:"Підвищений рівень: зелений LED лишається увімкненим, а червоний починає блимати (millis() % 1000 < 500) — це м'яке попередження без звуку."},
+  n6:{t:"НІ → normalState()", d:"Показання в межах норми: зелений LED горить постійно, червоний вимкнено, зумер мовчить (noTone) — система в спокійному режимі моніторингу."},
+  n7:{t:"updateDisplay()", d:"Незалежно від стану, ця функція завжди оновлює OLED-екран: показує числове значення ppm, графічний прогрес-бар (через map()) і текстовий статус (NORMAL / WARNING / ALERT!)."},
+  n8:{t:"delay(1000) → новий цикл loop()", d:"Пауза в 1 секунду перед наступним виміром — баланс між чутливістю реакції та стабільністю показань, після чого loop() виконується знову."}
+};
+document.querySelectorAll('#algo-svg .anode').forEach(node=>{
+  node.style.cursor='pointer';
+  node.addEventListener('click', ()=>{
+    document.querySelectorAll('#algo-svg .anode rect, #algo-svg .anode polygon').forEach(s=>s.style.filter='');
+    const shape = node.querySelector('rect,polygon');
+    shape.style.filter='drop-shadow(0 0 6px rgba(0,184,217,.9))';
+    const info = algoDetails[node.dataset.id];
+    document.getElementById('algo-detail-title').textContent = info.t;
+    document.getElementById('algo-detail-text').textContent = info.d;
+  });
+});
+
+/* ================= 2. CHECKLIST (prep kit) ================= */
+const kitItems = parts.map(p => `${p[1]} — ${p[2]} шт.`);
+const checklistEl = document.getElementById('checklist');
+kitItems.forEach((item,i)=>{
+  const row = document.createElement('label');
+  row.style.cssText = 'display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; cursor:pointer; border:1px solid var(--line); font-size:14.5px;';
+  row.innerHTML = `<input type="checkbox" data-idx="${i}" style="width:18px;height:18px; accent-color:var(--green); flex:0 0 auto;"><span>${item}</span>`;
+  checklistEl.appendChild(row);
+});
+function updateChecklist(){
+  const boxes = checklistEl.querySelectorAll('input[type=checkbox]');
+  let checked = 0;
+  boxes.forEach(b=>{
+    if(b.checked){checked++; b.closest('label').style.background='#eafaf1'; b.closest('label').style.borderColor='#9fdfc0';}
+    else {b.closest('label').style.background=''; b.closest('label').style.borderColor='var(--line)';}
+  });
+  document.getElementById('checklist-progress').textContent = checked+' / '+boxes.length;
+  document.getElementById('checklist-bar').style.width = (checked/boxes.length*100)+'%';
+}
+checklistEl.addEventListener('change', updateChecklist);
+updateChecklist();
+
+/* ================= 3. WIRING DIAGRAM ================= */
+const wiringDetails = {
+  pin: {
+    "5V":"5V живить одразу два пристрої — MQ-2 і OLED-дисплей (дисплей можна живити і від 3.3V).",
+    "GND":"Спільна земля (GND) з'єднує всі компоненти: датчик, дисплей, зумер і обидва світлодіоди. Без спільного GND схема не працюватиме коректно.",
+    "A0":"Аналоговий пін A0 приймає безперервний сигнал 0–5В з виходу AO датчика MQ-2 — саме його зчитує analogRead().",
+    "A4":"A4 — лінія SDA (дані) шини I2C, якою OLED-дисплей обмінюється даними з Arduino.",
+    "A5":"A5 — лінія SCL (тактовий сигнал) шини I2C, що синхронізує передачу даних до дисплея.",
+    "D8":"D8 — цифровий вихід на зумер. Функція tone()/noTone() генерує або вимикає звуковий сигнал саме на цьому піні.",
+    "D9":"D9 з'єднаний із зеленим світлодіодом (через резистор 220 Ом) — індикатором нормального стану.",
+    "D10":"D10 з'єднаний із червоним світлодіодом (через резистор 220 Ом) — індикатором попередження чи тривоги."
+  },
+  comp: {
+    "mq2":"MQ-2: 4 виводи — VCC→5V, GND→GND, AO→A0 (аналоговий), DO зазвичай не використовується.",
+    "oled":"OLED SSD1306 (I2C): VCC→3.3–5V, GND→GND, SCL→A5, SDA→A4 — лише 4 дроти для повноцінного дисплея.",
+    "buzzer":"Зумер: плюс (+) → D8, мінус (−) → GND. Активний зумер просто вмикається HIGH/LOW, пасивний керується tone().",
+    "green":"Зелений LED: анод (+) через резистор 220 Ом → D9, катод (−) → GND. Горить у нормальному стані.",
+    "red":"Червоний LED: анод (+) через резистор 220 Ом → D10, катод (−) → GND. Блимає при попередженні, горить постійно при тривозі."
+  }
+};
+const wiringDetailEl = document.getElementById('wiring-detail');
+function resetWires(){
+  document.querySelectorAll('#wiring-svg .wire').forEach(w=>{w.style.opacity='.35'; w.style.strokeWidth='2.5';});
+}
+resetWires();
+document.querySelectorAll('#wiring-svg .pin').forEach(pin=>{
+  pin.style.cursor='pointer';
+  pin.addEventListener('mouseenter', ()=>{
+    resetWires();
+    document.querySelectorAll(`#wiring-svg .wire[data-pin="${pin.dataset.pin}"]`).forEach(w=>{w.style.opacity='1'; w.style.strokeWidth='4';});
+    wiringDetailEl.textContent = wiringDetails.pin[pin.dataset.pin] || '';
+  });
+});
+document.querySelectorAll('#wiring-svg .comp').forEach(comp=>{
+  comp.style.cursor='pointer';
+  comp.addEventListener('mouseenter', ()=>{
+    resetWires();
+    document.querySelectorAll(`#wiring-svg .wire[data-comp="${comp.dataset.comp}"]`).forEach(w=>{w.style.opacity='1'; w.style.strokeWidth='4';});
+    wiringDetailEl.textContent = wiringDetails.comp[comp.dataset.comp] || '';
+  });
+});
+document.getElementById('wiring-svg').addEventListener('mouseleave', ()=>{
+  resetWires();
+  wiringDetailEl.textContent = "Наведіть на пін або компонент вище, щоб побачити деталі з'єднання.";
+});
+
+/* ================= 4. SIMULATOR ================= */
+const range = document.getElementById('sim-range');
+const ppmLabel = document.getElementById('sim-ppm');
+const distLabel = document.getElementById('sim-dist-label');
+const bar = document.getElementById('sim-bar');
+const statusText = document.getElementById('sim-status-text');
+const hint = document.getElementById('sim-hint');
+const greenDot = document.getElementById('sim-green');
+const redDot = document.getElementById('sim-red');
+const buzzerIcon = document.getElementById('sim-buzzer');
+const statusBadge = document.getElementById('sim-status-badge');
+const funcEl = document.getElementById('sim-func');
+const explain = document.getElementById('sim-explain');
+let blinkOn = false;
+let blinkTimer = null;
+
+function renderSim(){
+  const v = +range.value;
+  ppmLabel.textContent = v;
+  distLabel.textContent = v+' ppm';
+  bar.style.width = Math.min(100, Math.round(v/1000*100))+'%';
+
+  clearInterval(blinkTimer);
+  if(v >= 600){
+    statusText.textContent = 'ALERT!';
+    statusBadge.textContent = 'DANGER!';
+    statusBadge.style.color = 'var(--red)';
+    hint.textContent = 'EVACUATE AREA!';
+    greenDot.style.background = '#274d3a';
+    redDot.style.background = '#e23a3a'; redDot.style.boxShadow = '0 0 12px #e23a3a';
+    buzzerIcon.textContent = '🔊';
+    funcEl.textContent = 'triggerAlarm()';
+    explain.textContent = `Значення ${v} ppm ≥ DANGER_THRESHOLD (600) → зелений LED вимкнено, червоний увімкнено, зумер подає сигнал 1500 Гц.`;
+  } else if(v >= 300){
+    statusText.textContent = 'WARNING';
+    statusBadge.textContent = 'WARNING';
+    statusBadge.style.color = 'var(--amber)';
+    hint.textContent = 'Monitoring...';
+    greenDot.style.background = '#3ddc84'; greenDot.style.boxShadow = '0 0 10px #3ddc84';
+    buzzerIcon.textContent = '🔇';
+    funcEl.textContent = 'warningIndication()';
+    explain.textContent = `Значення ${v} ppm ≥ WARNING_THRESHOLD (300) → зелений LED горить, червоний блимає, зумер мовчить.`;
+    blinkOn = true;
+    redDot.style.background = '#e23a3a'; redDot.style.boxShadow = '0 0 12px #e23a3a';
+    blinkTimer = setInterval(()=>{
+      blinkOn = !blinkOn;
+      redDot.style.background = blinkOn ? '#e23a3a' : '#4d2727';
+      redDot.style.boxShadow = blinkOn ? '0 0 12px #e23a3a' : 'none';
+    }, 500);
+  } else {
+    statusText.textContent = 'NORMAL';
+    statusBadge.textContent = 'NORMAL';
+    statusBadge.style.color = 'var(--green)';
+    hint.textContent = 'Monitoring...';
+    greenDot.style.background = '#3ddc84'; greenDot.style.boxShadow = '0 0 10px #3ddc84';
+    redDot.style.background = '#4d2727'; redDot.style.boxShadow = 'none';
+    buzzerIcon.textContent = '🔇';
+    funcEl.textContent = 'normalState()';
+    explain.textContent = `Значення ${v} ppm — повітря чисте, зелений LED увімкнено, зумер тихий.`;
+  }
+}
+range.addEventListener('input', renderSim);
+renderSim();
+
+/* ================= 5. STEPS TABS ================= */
+const steps = [
+  {icon:"🧰", title:"Крок 1 — Робоче місце",
+   html:`<h3 style="margin-top:0;">Підготовка робочого місця</h3>
+   <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+     <li>Переконайтеся, що у вас є всі компоненти зі списку (розділ «Підготовка»).</li>
+     <li>Встановіть Arduino IDE на комп'ютер (завантажити з arduino.cc).</li>
+     <li>Підготуйте макетну плату та перемички.</li>
+   </ol>`},
+  {icon:"📚", title:"Крок 2 — Бібліотеки",
+   html:`<h3 style="margin-top:0;">Встановлення бібліотек у Arduino IDE</h3>
+   <p style="color:var(--muted);">Перед завантаженням коду необхідно встановити бібліотеку для OLED-дисплея:</p>
+   <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+     <li>Відкрийте Arduino IDE → Sketch → Include Library → Manage Libraries...</li>
+     <li>У пошуку введіть: <span class="mono">Adafruit SSD1306</span></li>
+     <li>Встановіть бібліотеку Adafruit SSD1306 by Adafruit.</li>
+     <li>Також встановіть залежну бібліотеку Adafruit GFX Library (зазвичай — автоматично).</li>
+   </ol>`},
+  {icon:"📡", title:"Крок 3 — MQ-2",
+   html:`<h3 style="margin-top:0;">Підключення MQ-2 датчика</h3>
+   <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+     <li>Підключіть VCC датчика до піну 5V Arduino.</li>
+     <li>Підключіть GND до GND.</li>
+     <li>Підключіть AO до аналогового піну A0.</li>
+   </ol>
+   <div class="panel" style="padding:14px 16px; background:#fdeaea; border-color:#f2c4c4;">
+     <b style="color:#a11414;">⚠️ Увага</b>
+     <p style="margin:6px 0 0; color:#7a0f0f;">Датчик MQ-2 потребує прогріву. Перші 20–60 секунд після увімкнення показання можуть бути нестабільними.</p>
+   </div>`},
+  {icon:"🖥️", title:"Крок 4 — OLED",
+   html:`<h3 style="margin-top:0;">Підключення OLED-дисплея (I2C)</h3>
+   <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+     <li>VCC → 3.3V або 5V Arduino</li>
+     <li>GND → GND</li>
+     <li>SCL → A5 (на Nano/Uno)</li>
+     <li>SDA → A4 (на Nano/Uno)</li>
+   </ol>
+   <div class="panel" style="padding:14px 16px; background:#fff6e0; border-color:#f2dca0;">
+     <b style="color:#8a6300;">💡 Порада</b>
+     <p style="margin:6px 0 0; color:#6b5000;">Перевірте адресу I2C: запустіть скетч I2C Scanner, якщо дисплей не працює.</p>
+   </div>`},
+  {icon:"🚨", title:"Крок 5 — Індикатори",
+   html:`<h3 style="margin-top:0;">Підключення індикаторів та зумера</h3>
+   <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+     <li>З'єднайте анод (+) зеленого LED з піном D9 через резистор 220 Ом.</li>
+     <li>З'єднайте анод (+) червоного LED з піном D10 через резистор 220 Ом.</li>
+     <li>Катоди обох LED з'єднайте з GND.</li>
+     <li>Підключіть зумер: плюс до D8, мінус до GND.</li>
+   </ol>`},
+  {icon:"🧪", title:"Крок 6 — Тестування",
+   html:`<h3 style="margin-top:0;">Тестування на макетній платі</h3>
+   <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+     <li>Зберіть усю схему на breadboard.</li>
+     <li>Підключіть Arduino до комп'ютера через USB.</li>
+     <li>Завантажте тестовий код (розділ «Код» нижче).</li>
+     <li>Відкрийте Serial Monitor (9600 бод) для перевірки показань датчика.</li>
+   </ol>`},
+  {icon:"🎚️", title:"Крок 7 — Калібрування",
+   html:`<h3 style="margin-top:0;">Калібрування порогу спрацювання</h3>
+   <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+     <li>У нормальних умовах (чисте повітря) запишіть значення з датчика (зазвичай 80–150).</li>
+     <li>Визначте поріг тривоги: baseline + 100–150 (залежить від умов).</li>
+     <li>Відрегулюйте змінну <span class="mono">detectionThresholdGas</span> (WARNING_THRESHOLD / DANGER_THRESHOLD) у коді.</li>
+   </ol>
+   <p style="color:var(--muted);">Детальніше — у розділі <a href="#calibration">«Калібрування»</a> нижче.</p>`},
+  {icon:"📦", title:"Крок 8 — Корпус",
+   html:`<h3 style="margin-top:0;">Монтаж у корпус (опціонально)</h3>
+   <ol style="color:var(--muted); padding-left:22px; line-height:1.9;">
+     <li>Роздрукуйте корпус на 3D-принтері (файли можна знайти на Thingiverse або Instructables).</li>
+     <li>Розмістіть компоненти всередині, забезпечивши доступ повітря до датчика MQ-2.</li>
+     <li>Зробіть отвори для LED, дисплея та USB-роз'єму.</li>
+   </ol>`}
+];
+const tabsEl = document.getElementById('step-tabs');
+const stepContentEl = document.getElementById('step-content');
+steps.forEach((s,i)=>{
+  const tab = document.createElement('button');
+  tab.textContent = s.icon+' '+s.title;
+  tab.style.cssText = 'flex:0 0 auto; padding:14px 18px; border:none; background:transparent; font-weight:700; font-size:14px; border-bottom:3px solid transparent; color:var(--muted); white-space:nowrap;';
+  tab.addEventListener('click', ()=>showStep(i));
+  tabsEl.appendChild(tab);
+});
+function showStep(i){
+  stepContentEl.innerHTML = steps[i].html;
+  Array.from(tabsEl.children).forEach((t,idx)=>{
+    t.style.color = idx===i ? 'var(--cyan-deep)' : 'var(--muted)';
+    t.style.borderBottomColor = idx===i ? 'var(--cyan)' : 'transparent';
+    t.style.background = idx===i ? 'var(--panel)' : 'transparent';
+  });
+}
+showStep(0);
+
+/* ================= 6. CODE TABS ================= */
+const codeTabsData = {
+  setup: [
+    {c:"#include &lt;Wire.h&gt;", n:"Бібліотека для роботи з шиною I2C — потрібна для зв'язку з OLED-дисплеєм."},
+    {c:"#include &lt;Adafruit_GFX.h&gt;", n:"Графічна бібліотека — базові функції малювання тексту й фігур."},
+    {c:"#include &lt;Adafruit_SSD1306.h&gt;", n:"Спеціалізована бібліотека для керування OLED-дисплеєм SSD1306."},
+    {c:"#define SCREEN_WIDTH 128"},
+    {c:"#define SCREEN_HEIGHT 64"},
+    {c:"#define SCREEN_ADDRESS 0x3C", n:"I2C-адреса дисплея. Якщо екран не працює — спробуйте 0x3D або перевірте адресу скетчем I2C Scanner."},
+    {c:"const int mq2Pin = A0;"},
+    {c:"const int buzzerPin = 8;"},
+    {c:"const int greenLED = 9;"},
+    {c:"const int redLED = 10;"},
+    {c:"const int BASELINE_VALUE = 100;", n:"Базове значення датчика в чистому повітрі — визначається калібруванням (розділ 8.1)."},
+    {c:"const int WARNING_THRESHOLD = 300;", n:"Поріг попередження — перевищення вмикає блимання червоного LED без звуку."},
+    {c:"const int DANGER_THRESHOLD = 600;", n:"Поріг небезпеки — перевищення запускає повну тривогу: LED + зумер."},
+    {c:""},
+    {c:"void setup() {"},
+    {c:"&nbsp;&nbsp;pinMode(buzzerPin, OUTPUT);"},
+    {c:"&nbsp;&nbsp;pinMode(greenLED, OUTPUT);"},
+    {c:"&nbsp;&nbsp;pinMode(redLED, OUTPUT);"},
+    {c:"&nbsp;&nbsp;Serial.begin(9600);", n:"Ініціалізація послідовного порту для виводу показань у Serial Monitor — головний інструмент налагодження."},
+    {c:"&nbsp;&nbsp;if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {", n:"Перевірка, чи дисплей успішно ініціалізувався за вказаною I2C-адресою."},
+    {c:"&nbsp;&nbsp;&nbsp;&nbsp;for(;;) { digitalWrite(redLED, HIGH); delay(500); digitalWrite(redLED, LOW); delay(500); }", n:"Якщо дисплей не знайдено — програма «зависає» у нескінченному циклі й мигає червоним LED, сигналізуючи про апаратну помилку."},
+    {c:"&nbsp;&nbsp;}"},
+    {c:"&nbsp;&nbsp;digitalWrite(greenLED, HIGH);", n:"Початковий стан після старту — зелений LED увімкнено (система вважається справною, поки не показано інше)."},
+    {c:"&nbsp;&nbsp;for(int i = 60; i &gt; 0; i--) { display.println(F(\"Warming up MQ-2...\")); delay(1000); }", n:"60-секундна затримка на прогрів MQ-2 — без неї показання датчика будуть нестабільними чи хибними."},
+    {c:"}"}
+  ],
+  loop: [
+    {c:"void loop() {"},
+    {c:"&nbsp;&nbsp;sensorValue = analogRead(mq2Pin);", n:"Зчитуємо поточне аналогове значення з датчика MQ-2 (0–1023)."},
+    {c:"&nbsp;&nbsp;Serial.println(sensorValue);", n:"Виводимо значення в Serial Monitor — головний спосіб перевірити реальні покази під час калібрування."},
+    {c:"&nbsp;&nbsp;if(sensorValue &gt;= DANGER_THRESHOLD) {", n:"Перша перевірка: чи досягнуто небезпечного рівня газу."},
+    {c:"&nbsp;&nbsp;&nbsp;&nbsp;statusText = \"DANGER!\"; alarmActive = true; triggerAlarm();"},
+    {c:"&nbsp;&nbsp;} else if(sensorValue &gt;= WARNING_THRESHOLD) {", n:"Якщо не небезпечно, перевіряємо проміжний поріг попередження."},
+    {c:"&nbsp;&nbsp;&nbsp;&nbsp;statusText = \"WARNING\"; alarmActive = false; warningIndication();"},
+    {c:"&nbsp;&nbsp;} else {"},
+    {c:"&nbsp;&nbsp;&nbsp;&nbsp;statusText = \"NORMAL\"; alarmActive = false; normalState();"},
+    {c:"&nbsp;&nbsp;}"},
+    {c:"&nbsp;&nbsp;updateDisplay();", n:"Незалежно від стану, оновлюємо OLED-екран з актуальними даними."},
+    {c:"&nbsp;&nbsp;delay(1000);", n:"Пауза 1 секунда між вимірами — компроміс між швидкістю реакції та стабільністю показань."},
+    {c:"}"}
+  ],
+  functions: [
+    {c:"void normalState() {"},
+    {c:"&nbsp;&nbsp;digitalWrite(greenLED, HIGH);"},
+    {c:"&nbsp;&nbsp;digitalWrite(redLED, LOW);"},
+    {c:"&nbsp;&nbsp;noTone(buzzerPin);", n:"noTone() гарантовано вимикає будь-який звук на піні зумера — важливо викликати навіть у «тихому» стані."},
+    {c:"}"},
+    {c:""},
+    {c:"void warningIndication() {"},
+    {c:"&nbsp;&nbsp;digitalWrite(greenLED, HIGH);"},
+    {c:"&nbsp;&nbsp;digitalWrite(redLED, millis() % 1000 &lt; 500 ? HIGH : LOW);", n:"Класичний прийом блимання без delay(): millis() % 1000 циклічно дає значення 0–999, і половину часу воно менше 500 — так LED блимає, не блокуючи інший код."},
+    {c:"&nbsp;&nbsp;noTone(buzzerPin);"},
+    {c:"}"},
+    {c:""},
+    {c:"void triggerAlarm() {"},
+    {c:"&nbsp;&nbsp;digitalWrite(greenLED, LOW);"},
+    {c:"&nbsp;&nbsp;digitalWrite(redLED, HIGH);"},
+    {c:"&nbsp;&nbsp;tone(buzzerPin, 1500, 500);", n:"tone(пін, частота, тривалість) — генерує звуковий сигнал 1500 Гц протягом 500 мс на пасивному зумері (для активного достатньо HIGH)."},
+    {c:"}"}
+  ],
+  display: [
+    {c:"void updateDisplay() {"},
+    {c:"&nbsp;&nbsp;display.clearDisplay();"},
+    {c:"&nbsp;&nbsp;display.println(F(\"=== GAS DETECTOR ===\"));"},
+    {c:"&nbsp;&nbsp;display.print(F(\"Level: \")); display.print(sensorValue); display.println(F(\" ppm\"));"},
+    {c:"&nbsp;&nbsp;int barWidth = map(constrain(sensorValue, 0, 1000), 0, 1000, 0, 100);", n:"map() перетворює значення датчика (діапазон 0–1000) у ширину прогрес-бару в пікселях (0–100) — так рівень газу візуалізується графічно, а constrain() захищає від виходу за межі."},
+    {c:"&nbsp;&nbsp;display.drawRect(0, 28, 104, 8, SSD1306_WHITE);"},
+    {c:"&nbsp;&nbsp;display.fillRect(2, 30, barWidth, 4, SSD1306_WHITE);", n:"Заповнена частина прогрес-бару — саме тут використовується обчислена вище barWidth."},
+    {c:"&nbsp;&nbsp;if(statusText == \"DANGER!\") { display.setTextSize(2); display.println(F(\"ALERT!\")); }", n:"При тривозі текст статусу виводиться подвійним розміром — щоб було помітно навіть здалеку."},
+    {c:"&nbsp;&nbsp;if(alarmActive) { display.println(F(\"EVACUATE AREA!\")); } else { display.println(F(\"Monitoring...\")); }"},
+    {c:"&nbsp;&nbsp;display.display();", n:"Без цього виклику жодні зміни не з'являться на екрані — display.display() відправляє весь буфер зображення на фізичний дисплей."},
+    {c:"}"}
+  ]
+};
+const codeTabsEl = document.getElementById('code-tabs');
+const codeBlockEl = document.getElementById('code-block');
+const codeTabLabels = [["setup","🔧 Setup"],["loop","🔁 Loop"],["functions","⚙️ Функції станів"],["display","🖥️ updateDisplay"]];
+codeTabLabels.forEach(([key,label],i)=>{
+  const btn = document.createElement('button');
+  btn.textContent = label;
+  btn.style.cssText = 'flex:0 0 auto; padding:12px 16px; border:none; background:transparent; color:#8fb4ff; font-size:13px; font-weight:700; border-bottom:3px solid transparent;';
+  btn.addEventListener('click', ()=>showCode(key, btn));
+  codeTabsEl.appendChild(btn);
+});
+function showCode(key, activeBtn){
+  Array.from(codeTabsEl.children).forEach(b=>{b.style.borderBottomColor='transparent'; b.style.color='#8fb4ff';});
+  activeBtn.style.borderBottomColor='var(--cyan)'; activeBtn.style.color='#fff';
+  codeBlockEl.innerHTML='';
+  codeTabsData[key].forEach(line=>{
+    const div = document.createElement('div');
+    if(line.n){
+      div.innerHTML = line.c;
+      div.style.cssText = 'cursor:pointer; border-radius:4px; padding:1px 6px; margin:0 -6px;';
+      div.addEventListener('mouseenter', ()=>{ if(!div.classList.contains('active')) div.style.background='rgba(0,184,217,.18)';});
+      div.addEventListener('mouseleave', ()=>{ if(!div.classList.contains('active')) div.style.background='';});
+      div.addEventListener('click', ()=>{
+        codeBlockEl.querySelectorAll('div').forEach(l=>{l.classList.remove('active'); l.style.background='';});
+        div.classList.add('active'); div.style.background='rgba(0,184,217,.28)';
+        const plain = line.c.replace(/&nbsp;/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"');
+        document.getElementById('code-detail-title').textContent = plain.length>60 ? plain.slice(0,60)+'…' : plain;
+        document.getElementById('code-detail-text').textContent = line.n;
+      });
+    } else {
+      div.innerHTML = line.c || '&nbsp;';
+    }
+    codeBlockEl.appendChild(div);
+  });
+}
+showCode('setup', codeTabsEl.children[0]);
+
+/* code sections table (Розділ 7) */
+const codeSections = [
+  ["Бібліотеки","Wire.h — I2C комунікація; Adafruit_SSD1306.h — керування OLED"],
+  ["Константи пінів","Централізоване визначення пінів для зручності модифікації"],
+  ["Пороги","WARNING_THRESHOLD та DANGER_THRESHOLD — калібруються експериментально"],
+  ["Прогрів","60-секундна затримка в setup() — необхідна для стабілізації MQ-2"],
+  ["Функція map()","Перетворює значення датчика (0–1000) у ширину прогрес-бару (0–100)"],
+  ["Функція tone()","Генерує звуковий сигнал заданої частоти на піні зумера"]
+];
+const codeSectionsBody = document.getElementById('code-sections-tbody');
+codeSections.forEach(([sec,purpose])=>{
+  const tr = document.createElement('tr');
+  tr.style.borderTop = '1px solid var(--line)';
+  tr.innerHTML = `<td style="padding:10px 22px; font-weight:700; width:220px;">${sec}</td><td style="padding:10px 22px 10px 10px; color:var(--muted);">${purpose}</td>`;
+  codeSectionsBody.appendChild(tr);
+});
+
+/* ================= 7. CALIBRATION TABLE ================= */
+const calibRows = [
+  ["Чисте повітря","80–150", "green"],
+  ["Легкий запах газу","200–400", "amber"],
+  ["Помітна концентрація","500–700", "amber"],
+  ["Небезпечний рівень",">800", "red"]
+];
+const calibBody = document.getElementById('calib-tbody');
+calibRows.forEach(([cond,val,tone])=>{
+  const tr = document.createElement('tr');
+  tr.style.borderTop = '1px solid var(--line)';
+  tr.innerHTML = `<td style="padding:10px 22px; font-weight:700;">${cond}</td><td style="padding:10px 22px 10px 10px;"><span class="badge ${tone}">${val}</span></td>`;
+  calibBody.appendChild(tr);
+});
+
+/* ================= 8. FINAL CHECKLIST ================= */
+const finalItems = [
+  "Схема зібрана правильно, всі з'єднання перевірені",
+  "Код завантажується без помилок компіляції",
+  "OLED-дисплей відображає інтерфейс коректно",
+  "У нормальному стані горить зелений LED",
+  "При імітації витоку газу спрацьовує червоний LED + зумер",
+  "Значення на дисплеї відповідають реальній концентрації",
+  "Проведено калібрування порогових значень",
+  "Складено звіт з фото/відео роботи пристрою"
+];
+const finalEl = document.getElementById('final-checklist');
+finalItems.forEach((item,i)=>{
+  const row = document.createElement('label');
+  row.style.cssText = 'display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; cursor:pointer; border:1px solid var(--line); font-size:15px;';
+  row.innerHTML = `<input type="checkbox" data-idx="${i}" style="width:18px;height:18px; accent-color:var(--green); flex:0 0 auto;"><span>${item}</span>`;
+  finalEl.appendChild(row);
+});
+function updateFinal(){
+  const boxes = finalEl.querySelectorAll('input[type=checkbox]');
+  let checked = 0;
+  boxes.forEach(b=>{
+    if(b.checked){checked++; b.closest('label').style.background='#eafaf1'; b.closest('label').style.borderColor='#9fdfc0';}
+    else {b.closest('label').style.background=''; b.closest('label').style.borderColor='var(--line)';}
+  });
+  document.getElementById('final-progress').textContent = checked+' / '+boxes.length;
+  document.getElementById('final-bar').style.width = (checked/boxes.length*100)+'%';
+}
+finalEl.addEventListener('change', updateFinal);
+updateFinal();
+
+/* ================= 9. QUIZ ================= */
+const quizData = [
+  {q:"Який фізичний принцип лежить в основі роботи датчика MQ-2?",
+   opts:["П'єзоелектричний ефект","Зміна опору напівпровідникового шару SnO₂ при взаємодії з газом","Ефект Холла","Інфрачервоне поглинання"], a:1,
+   exp:"MQ-2 — резистивний хімічний датчик: при контакті з горючими газами змінюється опір його чутливого шару SnO₂, і ця зміна перетворюється на аналоговий сигнал."},
+  {q:"Чому датчику MQ-2 потрібен час прогріву перед використанням?",
+   opts:["Щоб зарядити конденсатор живлення","Для стабілізації чутливого шару датчика і отримання точних показань","Це затримка для завантаження OLED-дисплея","Для калібрування Arduino IDE"], a:1,
+   exp:"Чутливому елементу потрібно 20–60 секунд (у коді — 60 с), щоб вийти на стабільну робочу температуру; без прогріву показання будуть нестабільними чи хибними."},
+  {q:"За яким інтерфейсом підключається OLED-дисплей SSD1306 і які піни для цього потрібні на Arduino Nano?",
+   opts:["UART — піни TX/RX","I2C — піни SCL (A5) і SDA (A4)","SPI — піни MOSI/MISO/SCK","Аналоговий — один пін A0"], a:1,
+   exp:"SSD1306 у цьому проєкті працює по шині I2C: SCL (тактовий сигнал) на A5, SDA (дані) на A4 — усього два сигнальні дроти плюс живлення."},
+  {q:"Чим відрізняється активний зумер від пасивного?",
+   opts:["Активний працює лише від батарейки, пасивний — від USB","Активний подає звук просто при подачі живлення, пасивний потребує частотного сигналу через tone()","Активний тихіший за пасивний","Різниці немає, це синоніми"], a:1,
+   exp:"Активний зумер має вбудований генератор і просто «пищить» при HIGH/LOW; пасивний вимагає, щоб Arduino сама задавала частоту сигналу функцією tone()."},
+  {q:"Що відбувається в коді, коли sensorValue перевищує DANGER_THRESHOLD?",
+   opts:["Викликається normalState() і LED вимикаються","Викликається triggerAlarm(): червоний LED вмикається, зелений вимикається, зумер подає сигнал","Arduino перезавантажується","Дисплей вимикається для економії енергії"], a:1,
+   exp:"При досягненні небезпечного порогу (600) спрацьовує triggerAlarm() — це найвищий пріоритет у логіці loop(), перевіряється першим."},
+  {q:"Навіщо в коді потрібна функція map() при виведенні на OLED?",
+   opts:["Щоб перетворити значення датчика (0–1000) у ширину прогрес-бару (0–100 пікселів)","Щоб перевести градуси Цельсія у Фаренгейти","Щоб зашифрувати дані перед показом","Щоб визначити I2C-адресу дисплея"], a:0,
+   exp:"map(constrain(sensorValue,0,1000), 0,1000, 0,100) масштабує «сирі» показання датчика в діапазон ширини прогрес-бару на екрані — так рівень газу видно графічно."}
+];
+const quizListEl = document.getElementById('quiz-list');
+let score = 0;
+function buildQuiz(){
+  quizListEl.innerHTML = '';
+  score = 0;
+  document.getElementById('quiz-score').textContent = '0 / '+quizData.length;
+  quizData.forEach((item, qi)=>{
+    const card = document.createElement('div');
+    card.className='panel';
+    card.style.padding='20px';
+    card.innerHTML = `<div style="font-weight:700; margin-bottom:12px;">${qi+1}. ${item.q}</div>
+      <div class="opts" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="qexp" style="display:none; margin-top:12px; padding:12px 14px; border-radius:8px; font-size:14.5px;"></div>`;
+    const optsEl = card.querySelector('.opts');
+    item.opts.forEach((opt, oi)=>{
+      const b = document.createElement('button');
+      b.textContent = opt;
+      b.style.cssText = 'text-align:left; padding:11px 14px; border-radius:9px; border:1px solid var(--line); background:var(--panel-2); font-size:15px; color:var(--ink);';
+      b.addEventListener('click', ()=>{
+        if(card.dataset.answered) return;
+        card.dataset.answered='1';
+        const correct = oi===item.a;
+        b.style.borderColor = correct ? 'var(--green)' : 'var(--red)';
+        b.style.background = correct ? '#eafaf1' : '#fdeaea';
+        if(!correct){
+          const correctBtn = optsEl.children[item.a];
+          correctBtn.style.borderColor='var(--green)'; correctBtn.style.background='#eafaf1';
+        } else { score++; document.getElementById('quiz-score').textContent = score+' / '+quizData.length; }
+        const expEl = card.querySelector('.qexp');
+        expEl.style.display='block';
+        expEl.style.background = correct ? '#eafaf1' : '#fff6e0';
+        expEl.style.color = correct ? '#0d5c37' : '#6b5000';
+        expEl.innerHTML = (correct ? '✅ Правильно! ' : '❌ Не зовсім. ') + item.exp;
+        Array.from(optsEl.children).forEach(c=>c.style.cursor='default');
+      });
+      optsEl.appendChild(b);
+    });
+    quizListEl.appendChild(card);
+  });
+}
+buildQuiz();
+document.getElementById('quiz-reset').addEventListener('click', buildQuiz);
+
+/* ================= 10. IMPROVEMENTS ================= */
+const improvements = [
+  {icon:"📶", tone:"violet", title:"Wi-Fi-сповіщення", desc:"Додати ESP8266/ESP32 для відправки сповіщень на телефон.", diff:"Висока"},
+  {icon:"🌀", tone:"amber", title:"Реле вентилятора", desc:"Автоматичне вмикання витяжки при тривозі.", diff:"Середня"},
+  {icon:"💾", tone:"", title:"Збереження даних", desc:"Запис показань на SD-карту.", diff:"Середня"},
+  {icon:"🧪", tone:"magenta", title:"Додаткові датчики", desc:"MQ-7 (CO), MQ-135 (якість повітря).", diff:"Середня"},
+  {icon:"🔋", tone:"green", title:"Акумулятор + зарядка", desc:"Літій-іонний акумулятор з модулем TP4056.", diff:"Середня"}
+];
+const impGrid = document.getElementById('improvements-grid');
+improvements.forEach(im=>{
+  const card = document.createElement('div');
+  card.className='panel';
+  card.style.padding='18px';
+  card.innerHTML = `<span class="badge ${im.tone}">${im.icon} ${im.diff} складність</span>
+    <h4 style="margin-top:10px; font-size:16.5px;">${im.title}</h4>
+    <p style="color:var(--muted); font-size:14.5px; margin:0;">${im.desc}</p>`;
+  impGrid.appendChild(card);
+});
+
+/* ================= 11. GLOSSARY ================= */
+const glossary = [
+  {t:"MQ-2", d:"Напівпровідниковий резистивний датчик горючих газів і диму, чутливий елемент якого змінює опір при контакті з газом."},
+  {t:"ppm", d:"«Частин на мільйон» (parts per million) — одиниця вимірювання концентрації газу в повітрі."},
+  {t:"I2C", d:"Послідовна шина обміну даними, що використовує лише дві лінії — SDA (дані) та SCL (тактовий сигнал)."},
+  {t:"SCL / SDA", d:"SCL — лінія тактового сигналу I2C, SDA — лінія даних I2C, якою передається інформація між пристроями."},
+  {t:"tone() / noTone()", d:"Функції Arduino для генерації (tone) чи зупинки (noTone) звукового сигналу заданої частоти на цифровому піні."},
+  {t:"map()", d:"Функція Arduino, що лінійно перетворює число з одного діапазону в інший — наприклад, показання датчика в ширину прогрес-бару."},
+  {t:"BASELINE_VALUE", d:"Базове значення датчика в чистому повітрі, визначене експериментально під час калібрування."},
+  {t:"WARNING / DANGER_THRESHOLD", d:"Порогові значення показань датчика, при перевищенні яких система переходить у режим попередження чи повної тривоги."},
+  {t:"Serial Monitor", d:"Вікно в Arduino IDE для перегляду даних, надісланих через Serial.println() — основний інструмент калібрування й налагодження."}
+];
+const glossaryEl = document.getElementById('glossary');
+glossary.forEach(g=>{
+  const card = document.createElement('div');
+  card.className='panel';
+  card.style.cssText='padding:20px; cursor:pointer; min-height:110px;';
+  card.innerHTML = `<div class="g-front"><span class="badge violet mono">${g.t}</span></div><div class="g-back" style="display:none; color:var(--muted); font-size:14.5px; margin-top:8px;">${g.d}</div>`;
+  card.addEventListener('click', ()=>{
+    const back = card.querySelector('.g-back');
+    back.style.display = back.style.display==='none' ? 'block' : 'none';
+  });
+  glossaryEl.appendChild(card);
+});
+
+/* ================= 12. SUBNAV SCROLLSPY ================= */
+const navLinks = document.querySelectorAll('.subnav a');
+const secs = Array.from(navLinks).map(l=>document.querySelector(l.getAttribute('href'))).filter(Boolean);
+window.addEventListener('scroll', ()=>{
+  let current = secs[0];
+  secs.forEach(s=>{ if(window.scrollY + 90 >= s.offsetTop) current = s; });
+  navLinks.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+current.id));
+}, {passive:true});
+
+}); // DOMContentLoaded
+</script>
+</body>
+</html>
