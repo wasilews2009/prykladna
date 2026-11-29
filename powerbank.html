@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Павербанк своїми руками</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: майстерня STEAM-HUB, чітко і без зайвого
+   IDEA обгортка акумулятора: синя плівка, нікелева стрічка, помаранчеве попередження
+   PICTURE живий вид згори на зібраний пакет 1S, що змінюється від типу, кількості та ємності
+   COLOUR синій плівки #1d35b8, нікель #c3c8d0, небезпека #ff5a1f, білий / нічний #0b1022
+   TYPE Onest 800 + Onest
+   LAYOUT синя смуга: заголовок і калькулятор ліворуч, пакет праворуч; на телефоні стовпчиком */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1022);--ink:light-dark(#0e1430,#e7ebf8);--mut:light-dark(#4a5375,#a6afcc);--blue:#1d35b8;--blue2:light-dark(#1d35b8,#6f88ff);--wrap:#2747e0;--nick:#c3c8d0;--hz:#ff5a1f;--ok:light-dark(#0f7a49,#3fd08a);--bad:light-dark(#c4210f,#ff7a63);--panel:light-dark(#f1f3f9,#141b35);--line:light-dark(#d5dae8,#2a3459)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:14px}
+h3{font-size:20px;font-weight:800}
+p{margin:0 0 10px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrapw{max-width:1240px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero .wrapw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:stretch}
+.lead{color:#dfe5ff;max-width:56ch;margin-top:12px}
+.sw{display:flex;gap:10px;margin:20px 0 16px;flex-wrap:wrap}
+.sw button{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;min-height:52px;border-radius:12px;border:2px solid #ffffff55;background:#ffffff14;color:#fff;font:600 17px Onest,sans-serif;cursor:pointer}
+.sw button[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff}
+.sw svg{width:22px;height:40px}
+.ctl{display:grid;gap:12px;background:#0f1f86;border-radius:14px;padding:16px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.ctl output{white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--hz);height:32px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:4px}
+.kpi div{background:#ffffff12;border-radius:10px;padding:8px 12px}
+.kpi b{display:block;font-size:24px;white-space:nowrap}
+.kpi small{color:#c9d2ff;font-size:13px}
+.fly{margin-top:4px;padding:8px 12px;border-radius:10px;font-weight:600;font-size:15px}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.packbox{display:flex;flex-direction:column;gap:8px}
+.packbox .fig{flex:1;background:#0f1f86;border-radius:16px}
+.dims{color:#dfe5ff;font-size:15px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrapw{display:flex;gap:4px;padding:0 max(5vw,16px);overflow-x:auto}
+nav.tabs a{flex:none;padding:14px 16px;min-height:48px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--hz)}
+.view{display:none}.view.on{display:block}
+.warn{background:var(--hz);color:#1a0800;border-radius:14px;padding:16px 18px;font-weight:600;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:22px}
+.warn svg{width:44px;height:44px}
+details.st{border-top:1px solid var(--line);padding:6px 0}
+details.st>summary{cursor:pointer;list-style:none;display:flex;gap:14px;align-items:baseline;padding:14px 0;font-size:21px;font-weight:800}
+details.st>summary::-webkit-details-marker{display:none}
+details.st>summary .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue2);color:#fff;display:grid;place-items:center;font-size:17px}
+details.st>summary::after{content:"+";margin-left:auto;color:var(--mut)}
+details.st[open]>summary::after{content:"−"}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;padding-bottom:18px}
+.ill{background:var(--panel);border-radius:14px;padding:12px}
+.ill svg{width:100%;height:auto;display:block}
+.ill figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+ol.steps{margin:0;padding-left:22px}
+ol.steps li{margin-bottom:8px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+.chip{display:inline-flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Onest,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--blue2)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,.sw button:focus-visible{outline:3px solid var(--hz);outline-offset:2px}
+.btn.pri{background:var(--blue2);border-color:var(--blue2);color:#fff}
+.btn.sel{border-color:var(--hz);box-shadow:inset 0 0 0 1px var(--hz)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.gauge{margin-top:10px;padding:12px;border-radius:12px;background:var(--panel)}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue2);transition:width .4s}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.irrow{display:grid;grid-template-columns:3em minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}
+.irrow span:last-child{text-align:right;white-space:nowrap}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--blue2);margin-top:2px}
+.simtop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.prog{display:flex;gap:6px}
+.prog i{width:34px;height:10px;border-radius:5px;background:var(--line)}
+.prog i.d{background:var(--ok)}.prog i.c{background:var(--hz)}
+.stage{background:var(--panel);border-radius:16px;padding:clamp(14px,2.5vw,24px)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:14px 0}
+.cell{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+.cell.rej{border-color:var(--bad);opacity:.75}
+.cell b{font-size:16px}
+.cell .btn{min-height:38px;padding:4px 10px;font-size:14px;width:100%;margin-top:6px}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg);border-left:4px solid var(--blue2)}
+.msg.e{border-color:var(--bad)}.msg.g{border-color:var(--ok)}
+.grid24{display:grid;grid-template-columns:repeat(4,minmax(0,72px));gap:10px;margin:14px 0}
+.grid24 button{aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;padding:0;background:none}
+.grid24 svg{width:100%;height:100%}
+.seq{display:grid;gap:8px;margin:12px 0}
+.seq .btn{text-align:left}
+.done{list-style:none;padding:0;margin:8px 0}
+.done li{padding:4px 0}
+.done li::before{content:"✓ ";color:var(--ok);font-weight:800}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:12px 0}
+.ro div{background:var(--bg);border-radius:10px;padding:10px}
+.ro b{display:block;font-size:24px;white-space:nowrap}
+.q{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.hud{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-weight:600}
+.hearts{color:var(--bad);font-size:20px;letter-spacing:2px}
+.scene{background:#e9ecf5;border-radius:16px;overflow:hidden}
+:root[data-theme=dark] .scene{background:#1a2140}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .scene{background:#1a2140}}
+.scene svg{display:block;width:100%;height:auto}
+.choices{display:grid;gap:10px;margin-top:14px}
+.choices .btn{text-align:left;padding:12px 16px;line-height:1.35}
+.inv{display:flex;gap:6px;flex-wrap:wrap}
+.inv span{padding:3px 10px;border-radius:20px;background:var(--panel);font-size:14px}
+.inv span.y{background:var(--ok);color:#fff}
+.inj span{background:var(--bad);color:#fff}
+.note{font-size:14px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:860px){.hero .wrapw,.two,.q{grid-template-columns:minmax(0,1fr)}.packbox .fig{min-height:240px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.kpi b{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="hero band">
+ <div class="wrapw">
+  <div>
+   <h1>Павербанк 1S своїми руками</h1>
+   <p class="lead">Посібник, симулятор і квест про збирання павербанка з акумуляторів Li-ion на модулі SW6206 (PB235) з корпусом, надрукованим на 3D-принтері. Оберіть тип елементів — посібник і розрахунки зміняться.</p>
+   <div class="sw" role="group" aria-label="Тип акумуляторів">
+    <button id="t21700" data-t="21700"><svg viewBox="0 0 22 40"><rect x="1" y="3" width="20" height="36" rx="3" fill="#2747e0"/><rect x="6" y="0" width="10" height="4" rx="1" fill="#c3c8d0"/></svg>21700</button>
+    <button id="t18650" data-t="18650"><svg viewBox="0 0 22 40"><rect x="2.5" y="6" width="17" height="33" rx="3" fill="#2747e0"/><rect x="7" y="3" width="8" height="4" rx="1" fill="#c3c8d0"/></svg>18650</button>
+   </div>
+   <div class="ctl">
+    <label for="nCells">Кількість елементів (1S<span id="nP">8</span>P) <output id="nOut">8</output></label>
+    <input type="range" id="nCells" min="4" max="10" step="1" value="8">
+    <label for="cap">Ємність одного елемента <output id="capOut">4500 мАг</output></label>
+    <input type="range" id="cap" min="4000" max="5000" step="50" value="4500">
+    <div class="kpi" id="kpi"></div>
+    <div class="fly" id="fly"></div>
+   </div>
+  </div>
+  <div class="packbox">
+   <div class="fig" id="packFig"><svg id="packSvg" role="img" aria-label="Вид згори на пакет акумуляторів"></svg></div>
+   <div class="dims" id="dims"></div>
+  </div>
+ </div>
+</header>
+<nav class="tabs"><div class="wrapw">
+ <a href="#guide" data-v="guide">Посібник</a>
+ <a href="#sim" data-v="sim">Симулятор</a>
+ <a href="#quest" data-v="quest">Квест</a>
+</div></nav>
+
+<main>
+<section class="view band" id="v-guide"><div class="wrapw" id="guideBox"></div></section>
+<section class="view band" id="v-sim"><div class="wrapw">
+ <div class="simtop"><h2 style="margin:0">Симулятор майстерні</h2><div class="prog" id="prog"></div></div>
+ <p class="note" id="simNote"></p>
+ <div class="stage" id="stage"></div>
+</div></section>
+<section class="view band" id="v-quest"><div class="wrapw">
+ <h2>Квест «Вечір у майстерні»</h2>
+ <p class="note">Мета: зібрати робочий павербанк і не отримати жодної травми. Неправильна реакція може коштувати здоров'я, деталей або всього проєкту — тоді доведеться повернутися до ситуації.</p>
+ <div class="hud" id="hud"></div>
+ <div class="q"><div class="scene" id="scene"></div><div id="qtext"></div></div>
+</div></section>
+</main>
+<footer class="band note"><div class="wrapw">STEAM-HUB ПУЕТ · Характеристики модуля — за описом PB235 V1.0 (SW6206) на Prom.ua. Орієнтири опору, розмірів і режимів друку приблизні: звіряйте з даташитами ваших елементів і SW6206.</div></footer>
+
+<script>
+{
+const T={
+ '21700':{k:'21700',d:21.2,h:70.5,cmin:4000,cmax:5000,cdef:4500,ir:'10–30',irLo:12,irHi:26,shrink:'110–130',wLo:5,wHi:7,thin:'товщий',note:'Плюсовий ковпачок 21700 масивніший — імпульс потрібен трохи сильніший, ніж для 18650.'},
+ '18650':{k:'18650',d:18.4,h:65.2,cmin:2500,cmax:3500,cdef:3000,ir:'15–45',irLo:18,irHi:40,shrink:'100–115',wLo:4,wHi:6,thin:'тонший',note:'Плюсовий ковпачок 18650 тонший — починайте з меншої енергії імпульсу, щоб не пропалити його.'}
+};
+let st={t:'21700',n:8,cap:4500};
+try{const s=JSON.parse(localStorage.getItem('pb-st')||'null');if(s&&T[s.t])st=s}catch(e){}
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>x.toLocaleString('uk-UA',{minimumFractionDigits:d,maximumFractionDigits:d});
+const save=()=>{try{localStorage.setItem('pb-st',JSON.stringify(st))}catch(e){}};
+
+/* ---------- калькулятор і пакет ---------- */
+function calc(){
+ const t=T[st.t],ah=st.n*st.cap/1000,wh=ah*3.65,cols=Math.ceil(st.n/2);
+ return {t,ah,wh,cols,L:cols*t.d,Wd:2*t.d,H:t.h,hrs:wh/17,out:wh*0.85};
+}
+function renderHead(){
+ const c=calc(),t=c.t;
+ for(const b of document.querySelectorAll('.sw button'))b.setAttribute('aria-pressed',b.dataset.t===st.t);
+ const cap=$('cap');cap.min=t.cmin;cap.max=t.cmax;cap.value=st.cap;
+ $('nCells').value=st.n;$('nOut').textContent=st.n;$('nP').textContent=st.n;
+ $('capOut').textContent=fmt(st.cap)+' мАг';
+ $('kpi').innerHTML=[[fmt(c.ah,1)+' Аг','ємність пакета'],[fmt(c.wh,0)+' Вт·год','енергія'],['≈ '+fmt(c.hrs,1)+' год','заряд від 20 Вт'],['≈ '+fmt(c.out,0)+' Вт·год','віддасть на USB']].map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join('');
+ const f=$('fly');
+ if(c.wh<=100){f.textContent='До 100 Вт·год: можна брати в ручну поклажу літака.';f.style.background='#0f7a49'}
+ else if(c.wh<=160){f.textContent='100–160 Вт·год: у літак лише з дозволу авіакомпанії.';f.style.background='#b5560f'}
+ else{f.textContent='Понад 160 Вт·год: на борт не беруть.';f.style.background='#a3190b'}
+ $('dims').textContent=`Блок 2×${c.cols}: ≈ ${fmt(c.L)} × ${fmt(c.Wd)} мм, висота ${fmt(c.H)} мм без тримачів. Усі плюси — догори, стрічка «драбиною».`;
+ drawPack();
+}
+function cellTop(cx,cy,r,plus,id){
+ return `<g ${id?`data-i="${id}"`:''}><circle cx="${cx}" cy="${cy+r*0.08}" r="${r}" fill="#0a1660" opacity=".5"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#wrapG)" stroke="#0a1a7a" stroke-width="1.5"/>`+
+ (plus?`<circle cx="${cx}" cy="${cy}" r="${r*.74}" fill="#f4efe2"/><circle cx="${cx}" cy="${cy}" r="${r*.46}" fill="url(#nickG)" stroke="#8d939c"/>`:`<circle cx="${cx}" cy="${cy}" r="${r*.82}" fill="url(#nickG)" stroke="#8d939c"/>`)+`</g>`;
+}
+const DEFS=`<defs><radialGradient id="wrapG" cx=".35" cy=".3"><stop offset="0" stop-color="#5672ff"/><stop offset="1" stop-color="#1f38c4"/></radialGradient><linearGradient id="nickG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0f3"/><stop offset="1" stop-color="#a7adb6"/></linearGradient></defs>`;
+const pS=$('packSvg');
+function drawPack(){
+ const W=pS.clientWidth,H=pS.clientHeight;if(!W)return;
+ const c=calc(),cols=c.cols,m=26;
+ const D=Math.min((W-2*m)/cols,(H-2*m)/2),r=D/2*0.94;
+ const x0=(W-cols*D)/2+D/2,y0=(H-2*D)/2+D/2;
+ let g=DEFS,cells='',strips='';
+ const sw=D*0.3;
+ for(let row=0;row<2;row++){
+  const inRow=row===0?cols:Math.floor(st.n/2);
+  for(let i=0;i<inRow;i++)cells+=cellTop(x0+i*D,y0+row*D,r,true);
+  if(inRow>0)strips+=`<rect x="${x0-D*0.3}" y="${y0+row*D-sw/2}" width="${(inRow-1)*D+D*0.6}" height="${sw}" fill="url(#nickG)" opacity=".92" stroke="#7d838c" stroke-width=".8"/>`;
+ }
+ for(let i=0;i<Math.floor(st.n/2);i++)strips+=`<rect x="${x0+i*D-sw/2}" y="${y0}" width="${sw}" height="${D}" fill="url(#nickG)" opacity=".92" stroke="#7d838c" stroke-width=".8"/>`;
+ let dots='';
+ for(let row=0;row<2;row++){const inRow=row===0?cols:Math.floor(st.n/2);for(let i=0;i<inRow;i++){const cx=x0+i*D,cy=y0+row*D;for(const dx of [-0.16,0.16])for(const dy of [-0.06,0.06])dots+=`<circle cx="${cx+dx*D}" cy="${cy+dy*D}" r="${Math.max(1.6,D*0.025)}" fill="#6b4a2a" opacity=".8"/>`}}
+ const tab=`<rect x="${x0+(cols-1)*D+D*0.28}" y="${y0-sw/2}" width="${D*0.4}" height="${sw}" fill="url(#nickG)" stroke="#7d838c"/><text x="${x0+(cols-1)*D+D*0.5}" y="${y0-sw/2-8}" fill="#fff" font-size="14" text-anchor="middle" font-weight="600">B+</text>`;
+ pS.innerHTML=g+cells+strips+dots+tab;
+}
+new ResizeObserver(drawPack).observe(pS);
+
+/* ---------- ілюстрації ---------- */
+const svgWarn=`<svg viewBox="0 0 44 44"><path d="M22 3 42 40H2z" fill="#1a0800"/><path d="M22 10 36 36H8z" fill="#ff5a1f"/><rect x="20.3" y="17" width="3.4" height="11" rx="1.5" fill="#1a0800"/><circle cx="22" cy="32" r="2" fill="#1a0800"/></svg>`;
+function boardSVG(hl,rv){
+ const pins=[];for(let i=0;i<7;i++){pins.push(`<rect x="${158+i*8}" y="58" width="4" height="7" fill="#c9b27a"/>`,`<rect x="${158+i*8}" y="115" width="4" height="7" fill="#c9b27a"/>`)}
+ for(let i=0;i<6;i++){pins.push(`<rect x="148" y="${70+i*8}" width="7" height="4" fill="#c9b27a"/>`,`<rect x="213" y="${70+i*8}" width="7" height="4" fill="#c9b27a"/>`)}
+ return `<svg viewBox="0 0 380 190" role="img" aria-label="Схема плати модуля SW6206">
+ <rect x="10" y="20" width="350" height="150" rx="8" fill="#14532d"/><rect x="10" y="20" width="350" height="150" rx="8" fill="none" stroke="#0b3b1f" stroke-width="3"/>
+ <rect x="0" y="38" width="44" height="22" rx="4" fill="url(#nickG)" stroke="#6b717a"/><text x="52" y="54" fill="#fff" font-size="12">USB-A1</text>
+ <rect x="0" y="78" width="44" height="22" rx="4" fill="url(#nickG)" stroke="#6b717a"/><text x="52" y="94" fill="#fff" font-size="12">USB-A2</text>
+ <rect x="2" y="122" width="34" height="14" rx="7" fill="url(#nickG)" stroke="#6b717a"/><text x="44" y="133" fill="#fff" font-size="12">USB-C</text>
+ ${[0,1,2,3].map(i=>`<circle cx="${110+i*16}" cy="34" r="4.5" fill="#7fb2ff"/>`).join('')}<text x="104" y="52" fill="#d9f2e1" font-size="11">LED</text>
+ <rect x="104" y="140" width="26" height="18" rx="3" fill="#222"/><circle cx="117" cy="149" r="5" fill="#555"/><text x="98" y="168" fill="#d9f2e1" font-size="11">кнопка</text>
+ ${pins.join('')}<rect x="155" y="65" width="58" height="50" rx="3" fill="#1c1c1f"/><circle cx="161" cy="71" r="2" fill="#555"/><text x="184" y="95" fill="#ddd" font-size="11" text-anchor="middle">SW6206</text>
+ <rect x="213" y="102" width="7" height="4" fill="${hl?'#ff5a1f':'#c9b27a'}"/>
+ <path d="M220 104 H246 V128" stroke="${hl?'#ff5a1f':'#9fd7b0'}" stroke-width="2" fill="none"/>
+ <rect x="238" y="128" width="16" height="9" rx="1.5" fill="#222" stroke="${hl?'#ff5a1f':'#666'}" stroke-width="${hl?2:1}"/><rect x="238" y="128" width="3" height="9" fill="#bbb"/><rect x="251" y="128" width="3" height="9" fill="#bbb"/>
+ ${hl?`<text x="260" y="136" fill="#ffd2c0" font-size="12" font-weight="600">R BSET ${rv||'15 кОм'}</text><text x="226" y="98" fill="#ffd2c0" font-size="11">вивід 22</text>`:''}
+ <rect x="300" y="44" width="46" height="34" rx="4" fill="url(#nickG)" stroke="#6b717a"/><text x="323" y="66" font-size="14" text-anchor="middle" font-weight="800" fill="#111">B+</text>
+ <rect x="300" y="112" width="46" height="34" rx="4" fill="url(#nickG)" stroke="#6b717a"/><text x="323" y="134" font-size="14" text-anchor="middle" font-weight="800" fill="#111">B−</text>
+ <text x="282" y="100" fill="#d9f2e1" font-size="11">NTC</text><rect x="284" y="104" width="10" height="6" fill="#333"/>
+ </svg>`;
+}
+function curveSVG(){
+ return `<svg viewBox="0 0 420 210" role="img" aria-label="Графік заряду CC-CV">
+ <line x1="40" y1="180" x2="410" y2="180" stroke="currentColor" opacity=".4"/><line x1="40" y1="20" x2="40" y2="180" stroke="currentColor" opacity=".4"/>
+ <rect x="40" y="20" width="230" height="160" fill="#1d35b8" opacity=".07"/><text x="120" y="196" font-size="12" fill="currentColor" text-anchor="middle">CC — сталий струм</text><text x="340" y="196" font-size="12" fill="currentColor" text-anchor="middle">CV — стала напруга</text>
+ <path d="M40 150 C90 118 170 84 270 40 L410 40" stroke="#1d35b8" stroke-width="3.5" fill="none"/>
+ <path d="M40 60 L270 60 C320 110 360 150 410 170" stroke="#ff5a1f" stroke-width="3.5" fill="none" stroke-dasharray="7 5"/>
+ <text x="300" y="32" font-size="13" fill="#1d35b8" font-weight="600" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">напруга → 4,20 В</text>
+ <text x="64" y="52" font-size="13" fill="#ff5a1f" font-weight="600" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">струм</text>
+ <text x="36" y="44" font-size="11" fill="currentColor" text-anchor="end">4,2</text><text x="36" y="154" font-size="11" fill="currentColor" text-anchor="end">3,6</text>
+ </svg>`;
+}
+function cellSideSVG(t){
+ const h=t.k==='21700'?150:138,w=t.k==='21700'?46:40;
+ return `<svg viewBox="0 0 380 190" role="img" aria-label="Будова елемента">${DEFS}
+ <rect x="40" y="${175-h}" width="${w}" height="${h}" rx="6" fill="url(#wrapG)"/><rect x="${40+w*.25}" y="${170-h}" width="${w*.5}" height="7" rx="2" fill="url(#nickG)"/>
+ <rect x="40" y="${175-h}" width="${w}" height="9" fill="#f4efe2"/>
+ <path d="M${40+w+6} ${178-h} H200" stroke="var(--hz)" stroke-width="2"/><text x="206" y="${182-h}" font-size="13" fill="currentColor">кільце-ізолятор на плюсі</text>
+ <path d="M${40+w+6} ${172-h} H150 V22 H200" stroke="currentColor" stroke-width="1" fill="none" opacity=".5"/><text x="206" y="26" font-size="13" fill="currentColor">«+» — лише центральний ковпачок</text>
+ <path d="M${40+w+6} 120 H200" stroke="currentColor" stroke-width="1" opacity=".5"/><text x="206" y="124" font-size="13" fill="currentColor">корпус і бурт = «−»</text>
+ <text x="206" y="144" font-size="13" fill="currentColor">${t.k}: ⌀ ${fmt(t.d,1)} × ${fmt(t.h,1)} мм</text>
+ </svg>`;
+}
+function weldSVG(){
+ return `<svg viewBox="0 0 380 170" role="img" aria-label="Пробна точка зварювання">${DEFS}
+ <rect x="20" y="70" width="150" height="26" fill="url(#nickG)" stroke="#7d838c"/>${[60,80,110,130].map(x=>`<circle cx="${x}" cy="83" r="3" fill="#6b4a2a"/>`).join('')}
+ <rect x="60" y="20" width="10" height="50" rx="4" fill="#b87333"/><rect x="120" y="20" width="10" height="50" rx="4" fill="#b87333"/>
+ <text x="20" y="120" font-size="13" fill="currentColor">Добре: рветься стрічка,</text><text x="20" y="137" font-size="13" fill="currentColor">а точка лишається</text>
+ <path d="M220 83 h60 l10 -8 l12 14 l10 -8 h50" stroke="#a7adb6" stroke-width="20" fill="none"/>
+ <text x="215" y="120" font-size="13" fill="currentColor">Погано: відлипла (холодна)</text><text x="215" y="137" font-size="13" fill="currentColor">або пропал (забагато)</text>
+ </svg>`;
+}
+function caseSVG(c){
+ return `<svg viewBox="0 0 400 200" role="img" aria-label="Розріз корпусу">${DEFS}
+ <rect x="20" y="30" width="360" height="140" rx="12" fill="#e2e6ef" stroke="#7a8296" stroke-width="5"/>
+ <rect x="34" y="44" width="210" height="112" rx="6" fill="url(#wrapG)"/><text x="139" y="104" fill="#fff" font-size="14" text-anchor="middle" font-weight="600">пакет ${st.t}</text>
+ <rect x="252" y="40" width="6" height="120" fill="#7a8296"/><text x="255" y="182" font-size="11" fill="currentColor" text-anchor="middle">перегородка</text>
+ <rect x="268" y="80" width="88" height="40" rx="3" fill="#14532d"/><text x="312" y="104" fill="#fff" font-size="12" text-anchor="middle">SW6206</text>
+ <rect x="356" y="86" width="26" height="12" fill="url(#nickG)"/><rect x="356" y="104" width="26" height="12" fill="url(#nickG)"/>
+ ${[290,306,322].map(x=>`<rect x="${x}" y="26" width="8" height="9" fill="var(--panel)"/>`).join('')}<text x="306" y="20" font-size="11" fill="currentColor" text-anchor="middle">щілини</text>
+ <text x="139" y="22" font-size="12" fill="currentColor" text-anchor="middle">стінка 2–2,5 мм · зазор 0,5–1 мм</text>
+ </svg>`;
+}
+function wireSVG(){
+ return `<svg viewBox="0 0 400 180" role="img" aria-label="Схема підключення">${DEFS}
+ <rect x="20" y="40" width="130" height="100" rx="8" fill="url(#wrapG)"/><text x="85" y="95" fill="#fff" font-size="14" text-anchor="middle" font-weight="600">пакет 1S</text>
+ <rect x="250" y="40" width="130" height="100" rx="8" fill="#14532d"/><text x="315" y="95" fill="#fff" font-size="13" text-anchor="middle">модуль</text>
+ <path d="M150 60 H200" stroke="#d01" stroke-width="5"/><rect x="200" y="52" width="26" height="16" rx="3" fill="#f5c542" stroke="#8a6d0b"/><path d="M226 60 H250" stroke="#d01" stroke-width="5"/><text x="213" y="46" font-size="11" fill="currentColor" text-anchor="middle">запобіжник</text>
+ <path d="M150 120 H250" stroke="#111" stroke-width="5"/><text x="200" y="138" font-size="12" fill="currentColor" text-anchor="middle">B− першим</text><text x="240" y="78" font-size="12" fill="currentColor">B+</text>
+ <path d="M110 140 C110 168 280 168 290 140" stroke="#666" stroke-width="2" fill="none" stroke-dasharray="4 3"/><circle cx="110" cy="140" r="5" fill="#333"/><text x="200" y="176" font-size="11" fill="currentColor" text-anchor="middle">NTC на пакеті</text>
+ </svg>`;
+}
+
+/* ---------- посібник ---------- */
+const CHK=['Резистор BSET = 10 кОм, тест на одному елементі дав ≤ 4,20 В','Різниця напруг елементів перед зварюванням ≤ 0,05 В','Усі елементи плюсами в один бік','Ізоляційні кільця на всіх плюсах, шини під каптоном','Зварки пройшли огляд, опір пакета в нормі','Полярність B+/B− перевірена мультиметром','NTC приклеєний до пакета','Модуль ізольований від пакета, роз\'єми не навантажені корпусом','Перший заряд — під наглядом, наприкінці 4,15–4,20 В'];
+let chk={};try{chk=JSON.parse(localStorage.getItem('pb-chk')||'{}')}catch(e){}
+function guideHTML(){
+ const c=calc(),t=c.t,irs=[0.92,1.04,0.97,1.08,1.0,0.95,1.62,1.02].map(k=>Math.round((t.irLo+t.irHi)/2*k));
+ const irMax=Math.max(...irs);
+ return `
+ <div class="warn">${svgWarn}<div>Модуль із заводу заряджає до 4,35 В. Для звичайних ${t.k} (4,2 В) це перезаряд і ризик займання. Перед підключенням пакета замініть резистор BSET на 10 кОм — крок 2.</div></div>
+ <details class="st" open><summary><span class="n">!</span>Безпека і робоче місце</summary><div class="two">
+  <div><ul>
+   <li>Негорюча поверхня: кераміка, метал, силіконовий килимок. Провітрюване приміщення.</li>
+   <li>Поруч — вогнегасник для електроустановок і металеве відро з піском.</li>
+   <li>Зняти кільця, годинник, браслети. Жала пінцета й бокорізів — під ізострічку.</li>
+   <li>Окуляри під час зварювання обов'язкові.</li>
+   <li>Жодного паяльника на торцях елементів — лише точкове зварювання.</li>
+   <li>Пошкоджені, здуті, з напругою нижче 2,5 В — у відбраковку.</li>
+   <li>Перші цикли заряду — лише під наглядом, не вночі.</li>
+  </ul></div>
+  <div><h3 style="margin-bottom:8px">Матеріали</h3><div class="tbl"><table>
+   <tr><th>Що</th><th>Деталі</th></tr>
+   <tr><td>${st.n} × ${t.k}</td><td>одна модель і партія, без вбудованого захисту</td></tr>
+   <tr><td>Нікелева стрічка</td><td>чистий нікель 0,15 × ${t.k==='21700'?'8–10':'7–8'} мм</td></tr>
+   <tr><td>Кільця fish paper</td><td>${st.n} шт. під ${t.k}</td></tr>
+   <tr><td>Термоусадка ПВХ</td><td>у плоскому вигляді ≈ ${t.shrink} мм</td></tr>
+   <tr><td>Дріт</td><td>силіконовий 16 AWG, по 10 см</td></tr>
+   <tr><td>Резистор + NTC</td><td>SMD 10 кОм 1 %; NTC 10 кОм B3950</td></tr>
+   <tr><td>Пластик</td><td>PETG або ASA/ABS, не PLA</td></tr>
+   <tr><td>Кріплення</td><td>4 вставки M3 + гвинти M3×8</td></tr>
+  </table></div></div>
+ </div></details>
+
+ <details class="st" open><summary><span class="n">1</span>Перевірка та сортування елементів</summary><div class="two">
+  <div><ol class="steps">
+   <li>Огляньте плівку й кільце на плюсі. Пошкоджену плівку замініть термоусадкою ${t.k}.</li>
+   <li>Пронумеруйте елементи.</li>
+   <li>Fnirsi: калібрування нуля, щупи в центр торців, 2–3 с до стабілізації. Запишіть U і R.</li>
+   <li>Відбраковка: U &lt; 2,5 В або R вище середнього більш ніж на 20–25 %. Орієнтир для ${t.k}: ${t.ir} мОм.</li>
+   <li>Через 7 днів переміряйте: втрата понад 0,05–0,1 В — брак.</li>
+   <li>Доведіть усі до 3,6–3,8 В; різниця ≤ 0,05 В, ідеально 0,01–0,02 В.</li>
+  </ol></div>
+  <figure class="ill" style="margin:0">${cellSideSVG(t)}
+   <div style="margin-top:10px">${irs.map((v,i)=>`<div class="irrow"><span>№${i+1}</span><div class="bar"><i style="width:${v/irMax*100}%;${v>irs[0]*1.3?'background:var(--bad)':''}"></i></div><span class="${v>irs[0]*1.3?'bad':''}">${v} мОм</span></div>`).join('')}</div>
+   <figcaption>Приклад вимірів: №7 вибивається на ≈ 60 % — у відбраковку.</figcaption></figure>
+ </div></details>
+
+ <details class="st" open><summary><span class="n">2</span>Модуль SW6206: переведення на 4,2 В</summary><div class="two">
+  <div><p>Напругу заряду задає резистор між виводом 22 (FLED/BSET) і землею. Перемикача немає — резистор перепаюють.</p>
+   <div class="chip" id="rPick">${[['3k','3,0 кОм'],['5k6','5,6 кОм'],['10k','10 кОм'],['15k','15 кОм (завод)']].map(r=>`<button class="btn" data-r="${r[0]}">${r[1]}</button>`).join('')}</div>
+   <div class="gauge" id="rGauge"></div>
+   <ol class="steps" style="margin-top:12px">
+    <li>Ключ на корпусі SW6206 — вивід 1, далі проти годинникової стрілки до 22.</li>
+    <li>Резистор з маркуванням «153» / «1502» між виводом 22 і GND. Не плутайте з резисторами LED.</li>
+    <li>Замініть на 10 кОм того ж типорозміру або напаяйте 30 кОм паралельно (15 ∥ 30 = 10).</li>
+    <li>Тест на одному елементі ≈ 4,0 В від зарядного 5 В: наприкінці 4,15–4,20 В.</li>
+    <li>SMD-NTC на платі стежить за платою — винесіть датчик на дротах до пакета.</li>
+   </ol></div>
+  <figure class="ill" style="margin:0" id="boardFig">${boardSVG(true)}<figcaption>Розташування елементів умовне; звіряйтеся з вашою платою PB235.</figcaption></figure>
+ </div></details>
+
+ <details class="st" open><summary><span class="n">3</span>Точкове зварювання пакета</summary><div class="two">
+  <div><ol class="steps">
+   <li>Пробні точки на зайвій стрічці й відбракованому елементі. ${t.note}</li>
+   <li>Кільця fish paper на всі плюси.</li>
+   <li>Блок 2×${c.cols} у тримачах, плюсами в один бік. Перевірте кожен двічі: перевернутий елемент у паралелі — пряме замикання.</li>
+   <li>Шина плюсів: поздовжні стрічки і поперечні перемички «драбиною», по 2 імпульси на елемент.</li>
+   <li>Те саме на мінусах. Чергуйте елементи, щоб торці не перегрівалися.</li>
+   <li>Хвостики стрічки до модуля; дріт паяйте до хвостика подалі від елемента.</li>
+   <li>Каптон на шини, далі термоусадка феном до ≈ 100 °C.</li>
+   <li>Опір пакета ≈ R елемента / ${st.n} + кілька мОм стрічки.</li>
+  </ol></div>
+  <figure class="ill" style="margin:0">${weldSVG()}<figcaption>Перевірка точки: відірвіть стрічку плоскогубцями.</figcaption></figure>
+ </div></details>
+
+ <details class="st" open><summary><span class="n">4</span>Корпус на 3D-принтері</summary><div class="two">
+  <div><ol class="steps">
+   <li>Заміряйте готовий пакет штангенциркулем (орієнтир ≈ ${fmt(c.L+1)} × ${fmt(c.Wd+1)} × ${fmt(c.H+1)} мм у термоусадці) і модуль 58 × 28,3 × 9 мм.</li>
+   <li>Модуль — в окремому відсіку за перегородкою 1,5–2 мм, портами до стінки.</li>
+   <li>Зазори: пакет +0,5–1 мм, модуль +0,3 мм, вікна портів +0,4–0,6 мм.</li>
+   <li>Стінки 2–2,5 мм (4 периметри); біля роз'ємів 1,2–1,6 мм.</li>
+   <li>Упор за платою, світловоди над LED, штовхач кнопки на гнучкій консолі.</li>
+   <li>Кілька щілин 1 мм над модулем. Корпус не герметичний.</li>
+   <li>PETG 230–245 °C, стіл 70–80 °C, шар 0,2, gyroid 25–40 %. Спершу пробна передня стінка.</li>
+  </ol></div>
+  <figure class="ill" style="margin:0">${caseSVG(c)}<figcaption>Розріз: пакет і модуль розділені перегородкою.</figcaption></figure>
+ </div></details>
+
+ <details class="st" open><summary><span class="n">5</span>Підключення і монтаж</summary><div class="two">
+  <div><ol class="steps">
+   <li>Мультиметром підтвердьте плюс пакета й знайдіть B+ / B− на платі.</li>
+   <li>Каптон на нижню сторону модуля.</li>
+   <li>Спершу B−, потім B+. Дроти 3–5 см: при 20 Вт струм батареї 6–7 А.</li>
+   <li>Модуль мовчить — натисніть кнопку або на секунду під'єднайте зарядний.</li>
+   <li>NTC — у середину пакета під каптон.</li>
+   <li>Пакет на спінений скотч, дроти не на гострих краях, гвинти без надмірної сили.</li>
+  </ol><p class="note">Запобіжник 10–15 А між пакетом і B+ захищає ділянку, яку SW6206 не контролює.</p></div>
+  <figure class="ill" style="margin:0">${wireSVG()}<figcaption>Порядок: полярність → ізоляція → B− → B+ → NTC.</figcaption></figure>
+ </div></details>
+
+ <details class="st" open><summary><span class="n">6</span>Перший заряд і калібрування</summary><div class="two">
+  <div><ol class="steps">
+   <li>PD-зарядний через USB-тестер: до 20 Вт. Повний заряд ≈ ${fmt(c.hrs,1)} год.</li>
+   <li>Модуль до 50–60 °C — норма; елементи не вище ≈ 40–45 °C.</li>
+   <li>Локальний нагрів, запах, здуття — відключити, винести в безпечне місце.</li>
+   <li>Наприкінці: 4 LED світяться, струм ≈ 0, напруга 4,15–4,20 В.</li>
+   <li>Розряд 20 Вт 30 хв, перевірка USB-A. Повний розряд + повний заряд калібрують індикатор.</li>
+   <li>Віддача ≈ 80–88 % від ${fmt(c.wh)} Вт·год ≈ ${fmt(c.out)} Вт·год.</li>
+  </ol></div>
+  <figure class="ill" style="margin:0">${curveSVG()}<figcaption>Алгоритм TC-CC-CV: після 4,2 В струм плавно спадає.</figcaption></figure>
+ </div></details>
+
+ <details class="st" open><summary><span class="n">✓</span>Проблеми і чекліст</summary><div class="two">
+  <div class="tbl"><table>
+   <tr><th>Симптом</th><th>Що робити</th></tr>
+   <tr><td>Не вмикається</td><td>Кнопка або коротке підключення зарядного</td></tr>
+   <tr><td>Дивно блимає, не заряджає</td><td>NTC: ≈ 10 кОм при 25 °C</td></tr>
+   <tr><td>Лише 5 В</td><td>Кабель C–C і PD-зарядний</td></tr>
+   <tr><td>Після заряду ≈ 4,35 В</td><td class="bad">Не користуватися, крок 2</td></tr>
+   <tr><td>Вимикається під 20 Вт</td><td>Коротші товщі дроти, вентиляція</td></tr>
+   <tr><td>Індикатор бреше</td><td>Повний розряд + повний заряд</td></tr>
+   <tr><td>Один елемент гарячіший</td><td class="bad">Зупинити, розібрати, замінити</td></tr>
+  </table></div>
+  <div class="chk" id="chk">${CHK.map((x,i)=>`<label><input type="checkbox" id="c${i}" ${chk[i]?'checked':''}>${x}</label>`).join('')}</div>
+ </div></details>`;
+}
+const RV={'3k':[4.5,'3,0 кОм'],'5k6':[4.4,'5,6 кОм'],'10k':[4.2,'10 кОм'],'15k':[4.35,'15 кОм']};
+function setR(k){
+ for(const b of document.querySelectorAll('#rPick .btn'))b.classList.toggle('sel',b.dataset.r===k);
+ const v=RV[k][0],okv=v<=4.2;
+ $('rGauge').innerHTML=`<div style="display:flex;justify-content:space-between"><span>Напруга заряду</span><b class="${okv?'ok':'bad'}">${fmt(v,2)} В</b></div><div class="bar" style="margin:8px 0"><i style="width:${(v-3.6)/0.9*100}%;background:${okv?'var(--ok)':'var(--bad)'}"></i></div><span class="${okv?'ok':'bad'}">${okv?'Правильно для звичайних Li-ion '+st.t+'.':'Перезаряд для звичайних '+st.t+': деградація і ризик займання.'}</span>`;
+ $('boardFig').firstElementChild.outerHTML=boardSVG(true,RV[k][1]);
+}
+function renderGuide(){
+ $('guideBox').innerHTML=guideHTML();
+ for(const b of document.querySelectorAll('#rPick .btn'))b.onclick=()=>setR(b.dataset.r);
+ setR('15k');
+ for(const el of document.querySelectorAll('#chk input'))el.onchange=()=>{chk[el.id.slice(1)]=el.checked;try{localStorage.setItem('pb-chk',JSON.stringify(chk))}catch(e){}};
+}
+
+/* ---------- симулятор ---------- */
+let rnd=7;const R=()=>(rnd=rnd*16807%2147483647)/2147483647;
+const SIMS=['Сортування','Резистор','Орієнтація','Зварювання','Підключення','Перший заряд'];
+let sim;
+function newSim(){
+ const t=T[st.t];rnd=Date.now()%2147483646+1;
+ const N=st.n+3,bad=new Set();while(bad.size<3)bad.add(Math.floor(R()*N));
+ const kinds=['low','ir','self'];let bi=0;
+ const cells=[];for(let i=0;i<N;i++){
+  let v=3.55+R()*0.35,ir=Math.round(t.irLo+R()*(t.irHi-t.irLo)*0.5),v7=v-R()*0.02,kind=null;
+  if(bad.has(i)){kind=kinds[bi++];if(kind==='low'){v=1.6+R()*0.6;v7=v-0.05}if(kind==='ir')ir=Math.round(t.irHi*1.9+R()*10);if(kind==='self')v7=v-0.14-R()*0.08}
+  cells.push({v,ir,v7,kind,m:false,rej:false});
+ }
+ const flips=new Set();while(flips.size<3)flips.add(Math.floor(R()*st.n));
+ sim={s:0,score:0,err:0,cells,week:false,bal:false,res:null,tested:false,orient:[...Array(st.n)].map((_,i)=>!flips.has(i)),rings:false,pw:3,goodTest:false,tests:0,seq:[],charge:0,chDone:false,ask:0,msg:''};
+ renderSim();
+}
+function mark(ok,txt){sim.msg=`<div class="msg ${ok?'g':'e'}">${txt}</div>`;if(!ok)sim.err++}
+function next(){sim.score+=Math.max(0,10-sim.err*2);sim.err=0;sim.msg='';sim.s++;renderSim()}
+function renderSim(){
+ const t=T[st.t];
+ $('prog').innerHTML=SIMS.map((x,i)=>`<i class="${i<sim.s?'d':i===sim.s?'c':''}" title="${x}"></i>`).join('');
+ $('simNote').textContent=sim.s<6?`Етап ${sim.s+1} з 6 · ${SIMS[sim.s]} · елементи ${t.k} · бали ${sim.score}`:'';
+ const S=$('stage');let h='';
+ if(sim.s===0){
+  h=`<h3>Відберіть ${st.n} справних елементів із ${sim.cells.length}</h3><p>Виміряйте кожен, зачекайте тиждень, позначте брак (3 шт.), потім вирівняйте напругу.</p>
+  <div class="chip"><button class="btn" id="mAll">Виміряти всі</button><button class="btn" id="wk" ${sim.cells.every(c=>c.m)?'':'disabled'}>Минув тиждень — переміряти</button></div>
+  <div class="cells">${sim.cells.map((c,i)=>`<div class="cell ${c.rej?'rej':''}"><b>№${i+1}</b><br>${c.m?`U = ${fmt(c.v,2)} В<br>R = ${c.ir} мОм`:'не виміряно<br>&nbsp;'}${sim.week?`<br>через 7 дн.: ${fmt(c.v7,2)} В`:''}<button class="btn" data-m="${i}">${c.m?'Виміряно':'Виміряти'}</button><button class="btn" data-r="${i}" ${c.m?'':'disabled'}>${c.rej?'Повернути':'У брак'}</button></div>`).join('')}</div>
+  <div class="chip"><button class="btn pri" id="chk1">Перевірити відбір</button></div>`;
+ }else if(sim.s===1){
+  h=`<h3>Налаштуйте напругу заряду модуля</h3><p>Оберіть резистор BSET і проведіть тест на одному елементі.</p><div class="ill" style="max-width:560px">${boardSVG(true,sim.res?RV[sim.res][1]:'15 кОм')}</div>
+  <div class="chip" style="margin-top:12px">${Object.keys(RV).map(k=>`<button class="btn ${sim.res===k?'sel':''}" data-res="${k}">${RV[k][1]}</button>`).join('')}</div>
+  <div class="chip" style="margin-top:10px"><button class="btn pri" id="tst" ${sim.res?'':'disabled'}>Тест на одному елементі</button></div>`;
+ }else if(sim.s===2){
+  h=`<h3>Розставте елементи в тримачі 2×${Math.ceil(st.n/2)}</h3><p>Натисканням перевертайте елемент. Усі мають дивитися плюсом (ковпачок з кільцем) догори. Потім наклейте ізоляційні кільця.</p>
+  <div class="grid24">${sim.orient.map((p,i)=>`<button data-o="${i}" aria-label="Елемент ${i+1}: ${p?'плюс':'мінус'} догори"><svg viewBox="-26 -26 52 52">${DEFS}${cellTop(0,0,24,p)}${p&&sim.rings?'<circle r="17.6" fill="none" stroke="#c9a96e" stroke-width="3"/>':''}</svg></button>`).join('')}</div>
+  <div class="chip"><button class="btn" id="rng">${sim.rings?'Кільця наклеєно':'Наклеїти кільця fish paper'}</button><button class="btn pri" id="chk3">Готово до зварювання</button></div>`;
+ }else if(sim.s===3){
+  h=`<h3>Підберіть потужність зварювання</h3><p>Спершу пробна точка на зайвій стрічці й відбракованому елементі. Пакет варимо лише після вдалої проби на цьому ж налаштуванні.</p>
+  <label for="pw" style="display:flex;justify-content:space-between;font-weight:600">Енергія імпульсу <output>${sim.pw}</output></label><input type="range" id="pw" min="1" max="10" value="${sim.pw}">
+  <div class="chip" style="margin-top:8px"><button class="btn" id="trial">Пробна точка</button><button class="btn pri" id="weld" ${sim.goodTest?'':'disabled'}>Варити пакет</button></div><div class="ill" style="max-width:520px;margin-top:12px">${weldSVG()}</div>`;
+ }else if(sim.s===4){
+  const acts=['Перевірити полярність пакета мультиметром','Ізолювати нижню сторону модуля каптоном','Під\'єднати B−','Під\'єднати B+','Приклеїти NTC до пакета','Розбудити модуль кнопкою'];
+  if(!sim.sh)sim.sh=acts.map((a,i)=>i).sort(()=>R()-.5);
+  sim.acts=acts;
+  h=`<h3>Підключіть модуль у правильному порядку</h3><p>Натискайте дії по черзі.</p><ul class="done">${sim.seq.map(i=>`<li>${acts[i]}</li>`).join('')}</ul>
+  <div class="seq">${sim.sh.filter(i=>!sim.seq.includes(i)).map(i=>`<button class="btn" data-a="${i}">${acts[i]}</button>`).join('')}</div><div class="ill" style="max-width:520px">${wireSVG()}</div>`;
+ }else if(sim.s===5){
+  const p=sim.charge,V=3.7+0.5*Math.min(1,p/70),I=p<70?2.2:Math.max(0.05,2.2*(100-p)/30),tm=26+Math.min(30,p*0.5),tc=24+Math.min(13,p*0.18);
+  h=`<h3>Перший заряд під наглядом</h3><p>Стежте за показами. На певних моментах потрібне ваше рішення.</p>
+  <div class="ro"><div><small>Напруга пакета</small><b>${fmt(V,2)} В</b></div><div><small>Струм на вході (9 В)</small><b>${fmt(I,2)} А</b></div><div><small>Модуль</small><b>${fmt(tm)} °C</b></div><div><small>Елементи</small><b>${fmt(tc)} °C</b></div></div>
+  <div class="bar"><i style="width:${p}%"></i></div>
+  <div class="chip" style="margin-top:12px">${!sim.ask&&!sim.chDone&&!sim.run?`<button class="btn pri" id="go">${p?'Продовжити':'Підключити PD-зарядний'}</button>`:''}</div>
+  ${sim.ask===1?`<div class="msg">Модуль нагрівся до ${fmt(tm)} °C, елементи ${fmt(tc)} °C, запаху немає. Що робите?</div><div class="choices"><button class="btn" data-q="a">Негайно відключаю — це перегрів</button><button class="btn" data-q="b">Продовжую спостерігати: модуль до 50–60 °C — норма, елементи холодні</button><button class="btn" data-q="c">Ставлю павербанк у морозилку для охолодження</button></div>`:''}
+  ${sim.ask===2?`<div class="msg">Заряд завершено, мультиметр на пакеті: 4,19 В. Наступний крок?</div><div class="choices"><button class="btn" data-q="d">Записати в журнал, перевірити розряд 20 Вт і провести калібрувальний цикл</button><button class="btn" data-q="e">Підключити ще раз — до 4,35 В для більшої ємності</button><button class="btn" data-q="f">Залишити на зарядному на ніч, щоб «добити»</button></div>`:''}`;
+ }else{
+  const max=60;
+  h=`<h3>Симулятор пройдено</h3><p style="font-size:22px"><b>${sim.score} із ${max} балів</b></p><p>${sim.score>=54?'Майстерно: можна братися до справжнього збирання.':sim.score>=40?'Добре, але перегляньте етапи, де були помилки.':'Варто ще раз пройти посібник і симулятор.'}</p><button class="btn pri" id="again">Пройти ще раз</button>`;
+ }
+ S.innerHTML=h+sim.msg;
+ bindSim();
+}
+function bindSim(){
+ const q=s=>document.querySelectorAll('#stage '+s);
+ if(sim.s===0){
+  $('mAll').onclick=()=>{sim.cells.forEach(c=>c.m=true);renderSim()};
+  $('wk').onclick=()=>{sim.week=true;renderSim()};
+  for(const b of q('[data-m]'))b.onclick=()=>{sim.cells[b.dataset.m].m=true;renderSim()};
+  for(const b of q('[data-r]'))b.onclick=()=>{const c=sim.cells[b.dataset.r];c.rej=!c.rej;renderSim()};
+  $('chk1').onclick=()=>{
+   if(!sim.week){mark(false,'Ще рано: саморозряд видно лише після тижня зберігання.');return renderSim()}
+   const wrong=sim.cells.filter(c=>c.rej!==!!c.kind);
+   if(wrong.length){const miss=wrong.find(c=>c.kind);mark(false,miss?{low:'Залишився глибоко розряджений елемент (< 2,5 В) — його вже не можна використовувати.',ir:'Залишився елемент з дуже високим опором — він грітиметься і гальмуватиме пакет.',self:'Залишився елемент, що втратив понад 0,1 В за тиждень — внутрішній витік.'}[miss.kind]:'У брак потрапив справний елемент. Порівняйте U, R і саморозряд ще раз.');return renderSim()}
+   if(!sim.bal){sim.bal=true;sim.cells.forEach(c=>{if(!c.kind)c.v=c.v7=3.7+R()*0.015});mark(true,'Відбір правильний. Усі справні елементи вирівняно до 3,70 ± 0,02 В. Можна переходити далі.');sim.msg+=`<div class="chip" style="margin-top:10px"><button class="btn pri" id="nx">Далі</button></div>`;sim.err=Math.max(0,sim.err);renderSim();return}
+  };
+  const nx=$('nx');if(nx)nx.onclick=next;
+ }else if(sim.s===1){
+  for(const b of q('[data-res]'))b.onclick=()=>{sim.res=b.dataset.res;sim.msg='';renderSim()};
+  $('tst').onclick=()=>{const v=RV[sim.res][0];if(v>4.2){mark(false,`Тест показав ${fmt(v,2)} В на елементі — перезаряд. Для звичайних Li-ion потрібен резистор 10 кОм.`);renderSim()}else{mark(true,'Тест: 4,19 В наприкінці CV-фази. Модуль готовий.');sim.msg+=`<div class="chip" style="margin-top:10px"><button class="btn pri" id="nx">Далі</button></div>`;renderSim();$('nx').onclick=next}};
+ }else if(sim.s===2){
+  for(const b of q('[data-o]'))b.onclick=()=>{sim.orient[b.dataset.o]=!sim.orient[b.dataset.o];renderSim()};
+  $('rng').onclick=()=>{sim.rings=true;renderSim()};
+  $('chk3').onclick=()=>{if(sim.orient.some(p=>!p)){mark(false,'Один або кілька елементів стоять мінусом догори. У паралелі це пряме коротке замикання.');return renderSim()}if(!sim.rings){mark(false,'Без кілець стрічка може торкнутися мінусового бурта корпусу біля плюса.');return renderSim()}next()};
+ }else if(sim.s===3){
+  const t=T[st.t],pw=$('pw');pw.oninput=()=>{sim.pw=+pw.value;sim.goodTest=false;pw.previousElementSibling.querySelector('output').textContent=sim.pw;$('weld').disabled=true};
+  $('trial').onclick=()=>{sim.tests++;const p=sim.pw;if(p<t.wLo){sim.goodTest=false;mark(true,`Енергія ${p}: точка відлипла від легкого зусилля — холодна зварка. Збільште потужність.`);sim.err=Math.max(0,sim.err-0)}else if(p>t.wHi){sim.goodTest=false;mark(true,`Енергія ${p}: пропал і потемніння ковпачка — забагато для ${t.k}. Зменште.`)}else{sim.goodTest=true;mark(true,`Енергія ${p}: при відриві рветься стрічка, точка тримається. Налаштування вдале.`)}renderSim()};
+  $('weld').onclick=()=>{if(sim.tests>4)sim.err++;mark(true,`Пакет зварено «драбиною» по 2 імпульси на елемент. Проб знадобилось: ${sim.tests}.`);sim.msg+=`<div class="chip" style="margin-top:10px"><button class="btn pri" id="nx">Далі</button></div>`;renderSim();$('nx').onclick=next};
+ }else if(sim.s===4){
+  const order=[0,1,2,3,4,5];
+  for(const b of q('[data-a]'))b.onclick=()=>{const i=+b.dataset.a,need=order[sim.seq.length];
+   if(i===need){sim.seq.push(i);sim.msg='';if(sim.seq.length===6){mark(true,'Підключено правильно, індикатор засвітився.');sim.msg+=`<div class="chip" style="margin-top:10px"><button class="btn pri" id="nx">Далі</button></div>`}}
+   else{const why={2:'Спершу перевірте полярність та ізолюйте плату.',3:'B+ під\'єднують після B−.',4:'NTC клеять після підключення живлення.',5:'Будити модуль — останній крок.',1:'Спершу підтвердьте полярність мультиметром.'};mark(false,why[i]||'Не той порядок.')}
+   renderSim();const nx=$('nx');if(nx)nx.onclick=next};
+ }else if(sim.s===5){
+  const go=$('go');if(go)go.onclick=()=>{const tgt=sim.charge<60?60:100;sim.run=true;const tick=()=>{sim.charge=Math.min(tgt,sim.charge+2);if(sim.charge>=tgt){sim.run=false;sim.ask=tgt===60?1:2;renderSim();return}renderSim();setTimeout(tick,60)};tick()};
+  for(const b of q('[data-q]'))b.onclick=()=>{const k=b.dataset.q;
+   if(sim.ask===1){if(k==='b'){sim.ask=0;sim.msg='<div class="msg g">Так: перетворювач гріється, а елементи холодні — усе гаразд.</div>'}else{mark(false,k==='a'?'Модуль до 50–60 °C — це норма, тривожний знак — нагрів елементів.':'Різке охолодження дає конденсат на платі — так робити не можна.')}renderSim()}
+   else{if(k==='d'){sim.chDone=true;sim.ask=0;mark(true,'Правильно. Павербанк готовий до калібрувального циклу.');sim.msg+=`<div class="chip" style="margin-top:10px"><button class="btn pri" id="nx">Завершити</button></div>`;renderSim();$('nx').onclick=next}else{mark(false,k==='e'?'4,35 В — перезаряд для звичайних Li-ion.':'Модуль сам завершує заряд; залишати без нагляду на ніч у перші цикли не можна.');renderSim()}}};
+ }else{$('again').onclick=newSim}
+}
+
+/* ---------- квест ---------- */
+const A={
+ bench:()=>`<rect x="0" y="0" width="600" height="190" fill="#cfd6e6"/><rect x="0" y="190" width="600" height="70" fill="#8a6a48"/><rect x="0" y="190" width="600" height="8" fill="#a5835e"/>`,
+ mat:x=>`<rect x="${x}" y="180" width="200" height="14" rx="4" fill="#ff7a3d"/>`,
+ clutter:x=>`<rect x="${x}" y="150" width="70" height="40" fill="#f2efe6" transform="rotate(-6 ${x} 150)"/><rect x="${x+50}" y="160" width="60" height="30" fill="#e9e1c9"/><path d="M${x+20} 190 q20 -40 60 -10" stroke="#555" stroke-width="3" fill="none"/>`,
+ carpet:x=>`<rect x="0" y="190" width="600" height="70" fill="#9b3b52"/>${[...Array(20)].map((_,i)=>`<path d="M${i*32} 205 l16 12 l16 -12" stroke="#c45a74" stroke-width="3" fill="none"/>`).join('')}`,
+ ext:x=>`<rect x="${x}" y="100" width="34" height="90" rx="10" fill="#d81e1e"/><rect x="${x+6}" y="88" width="22" height="14" fill="#222"/><path d="M${x+28} 92 h20 v26" stroke="#222" stroke-width="5" fill="none"/><rect x="${x+6}" y="130" width="22" height="22" fill="#fff"/>`,
+ sand:x=>`<path d="M${x} 140 h60 l-6 50 h-48z" fill="#8f97a3"/><ellipse cx="${x+30}" cy="140" rx="30" ry="6" fill="#e3c88b"/>`,
+ watch:x=>`<rect x="${x}" y="176" width="70" height="10" rx="5" fill="#b9bec7"/><circle cx="${x+35}" cy="172" r="15" fill="#d9dde3" stroke="#7a8090" stroke-width="3"/><path d="M${x+35} 172 v-8 M${x+35} 172 h6" stroke="#333" stroke-width="2"/>`,
+ cells:(x,n=4,bad)=>[...Array(n)].map((_,i)=>`<rect x="${x+i*30}" y="110" width="24" height="80" rx="4" fill="${bad&&i===bad?'#2747e0':'#2747e0'}"/><rect x="${x+i*30+7}" y="104" width="10" height="7" fill="#c3c8d0"/>${bad&&i===bad?`<rect x="${x+i*30}" y="110" width="24" height="12" fill="#f4efe2"/><path d="M${x+i*30+2} 130 l8 10 l-6 12 l9 9" stroke="#ff5a1f" stroke-width="3" fill="none"/>`:''}`).join(''),
+ meter:x=>`<rect x="${x}" y="90" width="80" height="100" rx="10" fill="#f5c542"/><rect x="${x+10}" y="100" width="60" height="28" rx="3" fill="#cfe7c4"/><text x="${x+40}" y="120" font-size="16" text-anchor="middle" font-weight="800" fill="#123">3,71</text><circle cx="${x+40}" cy="155" r="14" fill="#333"/><path d="M${x+20} 190 q-30 20 -50 -10 M${x+60} 190 q30 25 50 -5" stroke="#d01" stroke-width="3" fill="none"/>`,
+ board:x=>`<rect x="${x}" y="150" width="140" height="40" rx="5" fill="#14532d"/><rect x="${x+55}" y="158" width="26" height="24" fill="#1c1c1f"/><rect x="${x-10}" y="158" width="20" height="12" fill="#c3c8d0"/><rect x="${x+120}" y="166" width="14" height="8" fill="#222" stroke="#ff5a1f" stroke-width="2"/>`,
+ iron:x=>`<rect x="${x}" y="150" width="90" height="16" rx="8" fill="#2b2f3a" transform="rotate(-20 ${x} 150)"/><path d="M${x+82} 120 l40 -14" stroke="#c3c8d0" stroke-width="5"/><circle cx="${x+124}" cy="105" r="5" fill="#ff5a1f"/>`,
+ welder:x=>`<rect x="${x}" y="110" width="120" height="80" rx="8" fill="#3b4252"/><rect x="${x+14}" y="122" width="56" height="26" rx="3" fill="#7ad0ff"/><text x="${x+42}" y="141" font-size="14" text-anchor="middle" fill="#012" font-weight="800">05</text><circle cx="${x+95}" cy="135" r="11" fill="#ff5a1f"/><path d="M${x+20} 190 q0 30 60 20" stroke="#b87333" stroke-width="5" fill="none"/>`,
+ spark:x=>[...Array(9)].map((_,i)=>{const a=i*0.7;return `<path d="M${x} 150 l${Math.cos(a)*34} ${-Math.abs(Math.sin(a))*34}" stroke="#ffcf3a" stroke-width="3"/>`}).join('')+`<circle cx="${x}" cy="150" r="7" fill="#fff6b0"/>`,
+ glasses:x=>`<circle cx="${x}" cy="170" r="16" fill="#9fd4ff" opacity=".7" stroke="#222" stroke-width="4"/><circle cx="${x+40}" cy="170" r="16" fill="#9fd4ff" opacity=".7" stroke="#222" stroke-width="4"/><path d="M${x+16} 168 h8" stroke="#222" stroke-width="4"/>`,
+ printer:x=>`<rect x="${x}" y="70" width="130" height="120" rx="6" fill="#2b2f3a"/><rect x="${x+10}" y="80" width="110" height="96" fill="#3d4352"/><rect x="${x+40}" y="140" width="50" height="30" rx="3" fill="#ff7a3d"/><rect x="${x+20}" y="96" width="90" height="8" fill="#9aa3b5"/>`,
+ charger:x=>`<rect x="${x}" y="140" width="50" height="50" rx="8" fill="#f4f4f6" stroke="#9aa3b5"/><path d="M${x+50} 165 q40 0 50 20 h40" stroke="#222" stroke-width="4" fill="none"/><text x="${x+25}" y="170" font-size="12" text-anchor="middle" fill="#123">PD</text>`,
+ pbank:x=>`<rect x="${x}" y="130" width="140" height="60" rx="14" fill="#ff7a3d"/><rect x="${x+12}" y="142" width="116" height="36" rx="8" fill="#ff9a66"/>${[0,1,2,3].map(i=>`<circle cx="${x+40+i*18}" cy="160" r="4" fill="#7fb2ff"/>`).join('')}`,
+ hot:x=>`<path d="M${x} 120 q-10 -20 5 -36 q-2 14 10 22 q4 -14 -2 -26 q20 14 12 40z" fill="#ff5a1f"/><path d="M${x+20} 110 q6 -16 -4 -30 M${x+40} 115 q8 -18 -2 -34" stroke="#999" stroke-width="3" fill="none" opacity=".7"/>`,
+ strip:x=>`<rect x="${x}" y="176" width="150" height="10" fill="#ff8a3d"/><rect x="${x}" y="176" width="150" height="10" fill="#ffd36b" opacity=".6"/><path d="M${x+40} 150 v26 M${x+110} 150 v26" stroke="#666" stroke-width="5"/>`,
+ tweezers:x=>`<path d="M${x} 120 l40 56 M${x+10} 118 l34 58" stroke="#c3c8d0" stroke-width="4"/>`,
+ tape:x=>`<circle cx="${x}" cy="168" r="22" fill="#d9b44a"/><circle cx="${x}" cy="168" r="9" fill="#8a6a48"/>`
+};
+function art(list){return `<svg viewBox="0 0 600 260" role="img">${A.bench()}${list.map(([k,...a])=>A[k](...a)).join('')}</svg>`}
+const Q=[
+ {art:[['clutter',40],['mat',300],['ext',520],['sand',440]],t:'Субота, майстерня STEAM-HUB. На столі — {n} елементів {t}, модуль SW6206 і апарат точкового зварювання. Стіл захаращений папером і обрізками картону. Де працюватимете?',
+  c:[['Розчищу стіл, покладу силіконовий килимок, поставлю поруч вогнегасник і відро з піском',{ok:1,txt:'Чудово: робоче місце негорюче, засоби гасіння під рукою.',get:'Безпечне місце'}],
+     ['Посуну папери вбік — і так вистачить місця',{dmg:1,inj:'Опік руки',txt:'Іскра від зварювання підпалила картон. Ви гасили рукою і отримали опік. Горюче — геть зі столу.'}],
+     ['Перенесу все в кімнату на килим, там зручніше',{fatal:1,txt:'Розпечена крапля металу пропалила синтетичний килим, зайнялося покриття. Працювати з Li-ion на горючих поверхнях не можна.'}]]},
+ {art:[['mat',200],['watch',250],['tweezers',380]],t:'Ви вже взяли в руку пінцет. На зап\'ясті — металевий браслет годинника, жала пінцета голі.',
+  c:[['Нічого, я обережно',{dmg:1,inj:'Опік зап\'ястя',txt:'Браслет торкнувся одночасно плюса й корпусу елемента, розжарився за секунду. Опік зап\'ястя.'}],
+     ['Зніму годинник і обмотаю жала пінцета ізострічкою',{ok:1,txt:'Правильно: метал на тілі й голі інструменти — головна причина замикань у майстерні.'}]]},
+ {art:[['cells',150,6],['meter',380]],t:'Вимірювання Fnirsi. Один елемент виглядає як новий, але показує 1,9 В і нормальний опір.',
+  c:[['Він же новий — використаю',{fatal:1,txt:'Глибоко розряджений елемент має внутрішні пошкодження. Під час заряду в пакеті він перегрівся і почав виділяти дим. Пакет втрачено.'}],
+     ['Спершу повільно зарядити окремо, потім додати',{dmg:0,txt:'«Реанімація» глибоко розрядженого елемента — лотерея: внутрішні мікрозамикання можуть проявитися пізніше. Безпечніше відбракувати.',back:1}],
+     ['Відкладу у відбраковку і візьму запасний',{ok:1,txt:'Так. Нижче 2,5 В — брак, без винятків.',get:'Відсортовані елементи'}]]},
+ {art:[['cells',200,4,2]],t:'На одному елементі біля плюса порвалася плівка — видно метал корпусу.',
+  c:[['Пусте, усе одно буде термоусадка поверх пакета',{fatal:1,txt:'Нікелева стрічка плюсової шини лягла на оголений «мінусовий» корпус. Іскра, пряме замикання, елемент розжарився.'}],
+     ['Перетягну термоусадкою 21700/18650 і наклею кільце fish paper',{ok:1,txt:'Правильно: корпус елемента — це мінус, ізоляція біля плюса критична.'}]]},
+ {art:[['cells',120,4],['cells',300,4],['meter',460]],t:'Напруги: від 3,55 до 3,92 В. Хочеться скоріше зварити.',
+  c:[['Зварю як є, вони самі вирівняються',{dmg:1,inj:'Опік пальців',txt:'У момент першого контакту між елементами пішов великий зрівняльний струм: стрічка нагрілася, ви схопили її пальцями.'}],
+     ['Доведу всі до однакової напруги, різниця ≤ 0,05 В',{ok:1,txt:'Так. Після вирівнювання з\'єднувати паралельно безпечно.'}]]},
+ {art:[['board',220]],t:'Модуль SW6206. Продавець пише: «заряд до 4,35 В». Ваші елементи — звичайні Li-ion на 4,2 В.',
+  c:[['Залишу як є — більше ємності',{fatal:1,txt:'Кожен заряд до 4,35 В перезаряджав звичайні елементи. Через кілька тижнів пакет здувся. Небезпечно!'}],
+     ['Поставлю резистор 5,6 кОм',{fatal:1,txt:'5,6 кОм — це 4,4 В. Ще більший перезаряд.'}],
+     ['Заміню резистор BSET на 10 кОм і перевірю на одному елементі',{ok:1,txt:'Тест показав 4,19 В — модуль налаштовано правильно.',get:'Налаштований модуль'}]]},
+ {art:[['cells',140,4],['iron',300]],t:'Треба під\'єднати дріт до пакета. Паяльник уже гарячий, а зварювання ще не налаштоване.',
+  c:[['Припаяю дріт прямо до торця елемента',{fatal:1,txt:'Довгий нагрів торця пошкодив ізоляційну шайбу і клапан елемента. Елемент зіпсований, а розплавлений припій бризнув на руку.'}],
+     ['Приварю хвостик нікелевої стрічки, а дріт паятиму до хвостика подалі від елемента',{ok:1,txt:'Так. До самих елементів — лише точкове зварювання.'}]]},
+ {art:[['welder',140],['spark',380],['glasses',460]],t:'Перший імпульс — і бризок іскор. Окуляри лежать у шухляді.',
+  c:[['Примружуся, і все',{dmg:1,inj:'Травма ока',txt:'Крапля розпеченого металу влучила біля ока. Окуляри — обов\'язкові.'}],
+     ['Зупинюся і вдягну окуляри',{ok:1,txt:'Правильно. Хвилина на окуляри дешевша за очі.'}]]},
+ {art:[['welder',120],['cells',330,3]],t:'Яку потужність ставити для {t}?',
+  c:[['Одразу максимум — щоб напевно трималося',{fatal:1,txt:'Імпульс пропалив плюсовий ковпачок елемента. Елемент зіпсований, з отвору потік електроліт.'}],
+     ['Зроблю пробні точки на зразку і підберу потужність',{ok:1,txt:'Ідеально: при відриві рветься стрічка, а точка тримається.'}]]},
+ {art:[['strip',160],['hot',230]],t:'Під час зварювання неізольований бокоріз упав на пакет і закоротив плюсову й мінусову шини. Стрічка почала червоніти.',
+  c:[['Схоплю бокоріз рукою',{dmg:1,inj:'Опік долоні',txt:'Розжарений метал — серйозний опік долоні.'}],
+     ['Відкину бокоріз ізольованим пінцетом або дерев\'яною паличкою і відійду',{ok:1,txt:'Правильно: прибрати замикання неметалевим предметом, не торкаючись гарячого.',get:'Зварений пакет'}],
+     ['Полию водою',{fatal:1,txt:'Вода на пакеті під напругою — ще більше замикань і пара. Пакет зіпсований.'}]]},
+ {art:[['printer',220]],t:'Час друкувати корпус. Павербанк житиме в рюкзаку й у машині влітку.',
+  c:[['PLA — друкується найлегше',{fatal:1,txt:'Улітку в машині корпус із PLA повело вже при 55–60 °C. Роз\'єми вирвало з плати.'}],
+     ['PETG, стінки 2–2,5 мм, перегородка між пакетом і модулем, щілини для вентиляції',{ok:1,txt:'Так. Спершу пробна передня стінка для припасування портів.',get:'Корпус PETG'}]]},
+ {art:[['board',120],['cells',330,4]],t:'Дроти від пакета хтось уже під\'єднав: червоний і чорний. Час з\'єднувати з модулем.',
+  c:[['Колір дроту — достатня гарантія',{fatal:1,txt:'Дроти переплутали при паянні. Переполюсовка миттєво спалила SW6206.'}],
+     ['Перевірю полярність мультиметром, ізолюю плату, під\'єднаю B−, потім B+',{ok:1,txt:'Індикатор засвітився — модуль живий.'}]]},
+ {art:[['pbank',160],['charger',360]],t:'Павербанк зібрано. Вже 23:00. Перший заряд триватиме кілька годин.',
+  c:[['Поставлю на ніч біля ліжка',{fatal:1,txt:'Перший заряд без нагляду — порушення правил. Якщо щось піде не так, ніхто не помітить.'}],
+     ['Запущу зранку на негорючій поверхні й стежитиму за температурою',{ok:1,txt:'Правильно. Модуль гріється до 50–60 °C, елементи лишаються близько 35 °C.'}]]},
+ {art:[['pbank',200],['meter',400]],t:'Заряд завершено: 4 LED світяться, струм ≈ 0. Мультиметр на пакеті показує 4,19 В. Що далі?',
+  c:[['Розряджу під навантаженням 20 Вт, проведу калібрувальний цикл і запишу дані в журнал',{ok:1,txt:'Павербанк віддав очікувану енергію, температура в нормі.',get:'Робочий павербанк'}],
+     ['Перезаряджу ще раз — вдруге більше влізе',{back:1,txt:'Модуль сам завершує заряд. Повторне ввімкнення нічого не дасть, а для калібрування потрібен повний цикл.'}]]}
+];
+let qs;
+function newQuest(){qs={i:0,hp:3,inj:[],inv:[],res:null,cp:null,end:false};snapQ();renderQ()}
+function snapQ(){qs.cp=JSON.stringify({hp:qs.hp,inj:qs.inj,inv:qs.inv})}
+const tx=s=>s.replace('{n}',st.n).replace('{t}',st.t);
+function renderQ(){
+ const allInv=['Безпечне місце','Відсортовані елементи','Налаштований модуль','Зварений пакет','Корпус PETG','Робочий павербанк'];
+ $('hud').innerHTML=`<span>Здоров'я <span class="hearts">${'♥'.repeat(qs.hp)}${'♡'.repeat(3-qs.hp)}</span></span><span>Ситуація ${Math.min(qs.i+1,Q.length)} з ${Q.length}</span><div class="inv">${allInv.map(x=>`<span class="${qs.inv.includes(x)?'y':''}">${x}</span>`).join('')}</div>${qs.inj.length?`<div class="inv inj">${qs.inj.map(x=>`<span>${x}</span>`).join('')}</div>`:''}`;
+ const box=$('qtext');
+ if(qs.end){
+  const win=qs.inj.length===0&&qs.inv.includes('Робочий павербанк');
+  $('scene').innerHTML=art(win?[['pbank',150],['charger',360],['glasses',90]]:[['pbank',200],['hot',260]]);
+  box.innerHTML=win?`<h3>Перемога!</h3><p>У вас робочий павербанк ${st.t} 1S${st.n}P — і жодної подряпини. Усі рішення ухвалено за правилами безпеки.</p><button class="btn pri" id="qr">Зіграти ще раз</button>`:
+   `<h3>Павербанк є, але…</h3><p>Ви отримали травми: ${qs.inj.join(', ')}. Справжній майстер закінчує роботу без ушкоджень. Спробуйте пройти квест бездоганно.</p><button class="btn pri" id="qr">Почати спочатку</button>`;
+  $('qr').onclick=newQuest;return;
+ }
+ const s=Q[qs.i];$('scene').innerHTML=art(s.art);
+ if(!qs.res){
+  box.innerHTML=`<p style="font-size:18px">${tx(s.t)}</p><div class="choices">${s.c.map((c,j)=>`<button class="btn" data-c="${j}">${tx(c[0])}</button>`).join('')}</div>`;
+  for(const b of box.querySelectorAll('[data-c]'))b.onclick=()=>{const r=s.c[+b.dataset.c][1];qs.res=r;
+   if(r.dmg){qs.hp=Math.max(0,qs.hp-r.dmg);if(r.inj)qs.inj.push(r.inj)}if(r.get&&!qs.inv.includes(r.get))qs.inv.push(r.get);renderQ()};
+ }else{
+  const r=qs.res,dead=r.fatal||qs.hp<=0;
+  box.innerHTML=`<div class="msg ${r.ok?'g':'e'}">${dead&&!r.fatal?'Здоров\'я вичерпано. ':''}${r.txt}</div><div class="chip" style="margin-top:12px">${dead||r.back?`<button class="btn pri" id="qb">Повернутися до ситуації</button>`:`<button class="btn pri" id="qn">Далі</button>`}<button class="btn" id="q0">Почати спочатку</button></div>`;
+  if($('qb'))$('qb').onclick=()=>{const c=JSON.parse(qs.cp);qs.hp=c.hp;qs.inj=c.inj;qs.inv=c.inv;qs.res=null;renderQ()};
+  if($('qn'))$('qn').onclick=()=>{qs.res=null;qs.i++;if(qs.i>=Q.length)qs.end=true;else snapQ();renderQ()};
+  $('q0').onclick=newQuest;
+ }
+}
+
+/* ---------- маршрутизація і події ---------- */
+function route(){const v=['guide','sim','quest'].includes(location.hash.slice(1))?location.hash.slice(1):'guide';
+ for(const a of document.querySelectorAll('nav.tabs a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
+ for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v)}
+window.addEventListener('hashchange',route);
+for(const b of document.querySelectorAll('.sw button'))b.onclick=()=>{if(st.t===b.dataset.t)return;st.t=b.dataset.t;st.cap=T[st.t].cdef;save();renderHead();renderGuide();newSim();renderQ()};
+$('nCells').oninput=e=>{st.n=+e.target.value;save();renderHead();renderGuide();newSim();renderQ()};
+$('cap').oninput=e=>{st.cap=+e.target.value;save();renderHead();renderGuide()};
+renderHead();renderGuide();newSim();newQuest();route();
+}
+</script>
+</body>
+</html>
